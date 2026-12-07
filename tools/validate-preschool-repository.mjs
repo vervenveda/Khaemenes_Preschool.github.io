@@ -46,7 +46,7 @@ for (const file of jsFiles) {
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
   const fileName = relative(file);
-  const markup = source.replace(/(<script\\b[^>]*>)[\\s\\S]*?<\\/script>/gi, "$1</script>");
+  const markup = source.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, "$1</script>");
   const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
   const idSet = new Set(ids);
 
