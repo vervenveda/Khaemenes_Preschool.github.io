@@ -333,7 +333,16 @@
       <button type="button" id="prekRoomsListen">🔊 Listen</button>
     </div>
 
-    <div class="garden-quick-row" hidden>
+
+    <div class="subject-garden" id="subjectGarden" aria-label="Preschool learning subjects"></div>
+
+    <div class="garden-bottom-actions">
+      <button class="garden-action surprise" id="randomBtn" type="button">🎈 Surprise Me!</button>
+      <button class="garden-action all" id="gardenAllBtn" type="button">✨ All Games</button>
+      <a class="garden-action graduate" href="#pinnedApps">❤️ My Favorites</a>
+    </div>
+
+    <details class="prek-room-progress"><summary>⭐ My Stars &amp; Calm</summary><div class="garden-quick-row">
       <article class="garden-today" hidden aria-hidden="true">
         <span class="garden-mini-icon" aria-hidden="true">☀️</span>
         <div><p class="kicker">Today’s little adventure</p><h3 id="dailyTitle"></h3><p id="dailyDesc"></p></div>
@@ -347,14 +356,7 @@
       </article>
     </div>
 
-    <div class="subject-garden" id="subjectGarden" aria-label="Preschool learning subjects"></div>
-
-    <div class="garden-bottom-actions">
-      <button class="garden-action surprise" id="randomBtn" type="button">🎈 Surprise Me!</button>
-      <button class="garden-action all" id="gardenAllBtn" type="button">✨ All Games</button>
-      <a class="garden-action graduate" href="#pinnedApps">❤️ My Favorites</a>
-    </div>
-
+    </details>
     <details class="garden-trail">
       <summary>⭐ My Adventure Trail</summary>
       <p>Every adventure explored can light up the trail. It is never a grade or a race.</p>
@@ -2407,7 +2409,8 @@ html body[data-prek-fa01b] main #pinnedApps :is(a,button,summary):focus-visible{
 </style>
 <style id="prek-prof02b-child-rooms">
 html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-title,.prek-pin-intro){color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important}
-html body[data-prek-fa01b] main #today .garden-quick-row[hidden]{display:none!important}
+html body[data-prek-fa01b] main #today .prek-room-progress{margin:16px 0;border:3px solid white;border-radius:7px;background:#fffbea;color:#243038}
+html body[data-prek-fa01b] main #today .prek-room-progress>summary{min-height:88px;display:flex;align-items:center;justify-content:center;color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;cursor:pointer}
 html body[data-prek-fa01b] main #today .garden-heading{background:#c7b2ff!important;color:#243038!important}
 html body[data-prek-fa01b] main #today .garden-heading :is(h2,p){color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 html body[data-prek-fa01b] main #today .subject-garden{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
