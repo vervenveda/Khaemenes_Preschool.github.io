@@ -1,4 +1,4 @@
-const CACHE="khaemenes-preschool-v16";
+const CACHE="khaemenes-preschool-v17";
 const SHELL=[
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const SHELL=[
   "./assets/preschool-playful-theme.css",
   "./assets/preschool-learner-storage.js",
   "./assets/preschool-voice.js",
+  "./assets/vendor/archaemenes-conversation-skills-v1.js",
   "./curriculum/preschool-42-week-spine.json",
   "./curriculum/preschool-42-week-spine.js",
   "./assets/khaemenes-preschool-continuation.js",
