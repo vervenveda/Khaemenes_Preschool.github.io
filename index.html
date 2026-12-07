@@ -2435,7 +2435,7 @@ html body[data-prek-fa01b] main #pinnedApps .prek-pin-play{display:grid;justify-
 html body[data-prek-fa01b] main #pinnedApps .prek-pin-name{font-size:33px!important;color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important;overflow-wrap:anywhere;font-weight:400!important}
 html body[data-prek-fa01b] main #pinnedApps .prek-pin-icon{font-size:88px!important;line-height:1.15!important}
 html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-play-label,.prek-pin-help a,.prek-pin-remove,.prek-pin-audio button){display:flex;align-items:center;justify-content:center;min-height:88px;box-sizing:border-box;border:3px solid #fff!important;border-radius:7px!important;padding:12px 16px!important;font-size:29px!important;font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;text-decoration:none!important;text-align:center;white-space:normal}
-html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-play-label,.prek-pin-help a){width:100%;background:#243038!important;color:#fffbea!important;-webkit-text-fill-color:#fffbea!important}
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-play-label,.prek-pin-help a){width:100%;background:#77e6b6!important;color:#243038!important;-webkit-text-fill-color:#243038!important}
 html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-remove,.prek-pin-audio button){background:#fffbea!important;color:#243038!important;-webkit-text-fill-color:#243038!important}
 html body[data-prek-fa01b] main #pinnedApps .prek-pin-audio{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px auto 24px}
 html body[data-prek-fa01b] main #pinnedApps .prek-pin-help{margin:24px auto 0}
@@ -2459,6 +2459,27 @@ html body[data-prek-fa01b] main #today .prek-room-game .subject-tool{background:
 html body[data-prek-fa01b] main #today .prek-room-game :is(strong,span){color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 html body[data-prek-fa01b] main #today .prek-room-heart{background:#fffbea!important;color:#9c174d!important;-webkit-text-fill-color:#9c174d!important;min-height:88px;border:3px solid white;border-radius:7px;font-size:55px!important}
 @media(max-width:480px){html body[data-prek-fa01b] main #today .subject-garden{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body[data-prek-fa01b] main #today .subject-tile strong{font-size:29px!important}}
+
+/* PREK-FAV01C: explicit local foreground/background pairing; override inherited cream ink. */
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-shell :is(h2.prek-pin-title,p.prek-pin-intro,.prek-pin-name,.prek-pin-play,.prek-pin-remove,.prek-pin-audio button,.prek-pin-help a,.prek-pin-empty p,.prek-pin-play-label){
+ color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important
+}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item{
+ background:#ffe45e!important;border:3px solid white!important;border-radius:7px!important
+}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+2){background:#62e4f5!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+3){background:#ffa3d8!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+4){background:#77e6b6!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+5){background:#c7b2ff!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n){background:#ffb347!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+1) :is(.prek-pin-name,.prek-pin-play){color:#000!important;-webkit-text-fill-color:#000!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-play{background:transparent!important;background-image:none!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-play-label{background:#77e6b6!important;background-image:none!important;color:#243038!important;-webkit-text-fill-color:#243038!important;border:3px solid white!important;border-radius:7px!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+4) .prek-pin-play-label{background:#62e4f5!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] :is(.prek-pin-remove,#prekFavoritesStop){background:#c7b2ff!important;background-image:none!important;color:#243038!important;-webkit-text-fill-color:#243038!important;border:3px solid white!important;border-radius:7px!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+5) .prek-pin-remove{background:#ffa3d8!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] #prekFavoritesListen{background:#62e4f5!important;background-image:none!important;color:#243038!important;-webkit-text-fill-color:#243038!important;border:3px solid white!important;border-radius:7px!important}
+html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] #prekFavoritesFind{background:#ffe45e!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important;border:3px solid white!important;border-radius:7px!important}
 </style>
 <style id="prek-owl01c-style">
 #prekWiseOwl{box-sizing:border-box;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:20px;background:#ffadad;color:#243038;border:3px solid white;border-radius:7px;font-family:"Comic Sans MS","Chalkboard SE",cursive;text-align:center}
