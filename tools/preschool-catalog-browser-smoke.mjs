@@ -183,15 +183,18 @@ try{
       R.setActive({familyId:family.familyId,learnerId:"graduation-browser-A"});
     });
     await gradPage.reload({waitUntil:"domcontentloaded"});
-    await gradPage.locator('[data-item="book"]').click();
-    await gradPage.locator('[data-item="water"]').click();
-    await gradPage.locator('[data-item="crayons"]').click();
-    await gradPage.locator("#checkBackpack").click();
-    assert.match(await gradPage.locator("#backpackStatus").innerText(),/star is saved/);
-    await gradPage.locator('#patternChoices [data-answer="rainbow"]').click();
-    assert.match(await gradPage.locator("#patternStatus").innerText(),/Pattern star collected/);
-    await gradPage.locator('#kindnessChoices [data-answer="hello"]').click();
-    assert.match(await gradPage.locator("#kindnessStatus").innerText(),/Kindness star collected/);
+    // Exercise actual five-question shuffled assessments, not retired one-step games.
+    const answers={backpack:[[0,1,2],[0],[0],[0],[0]],pattern:[[1],[0],[1],[2],[1]],kindness:[[0],[0],[0],[0],[0]]};
+    for(const [game,questions] of Object.entries(answers)){
+      const holder=gradPage.locator("#"+game+"Choices");
+      for(let i=0;i<questions.length;i++){
+        assert.match(await holder.locator(".quiz-prompt").innerText(),new RegExp("Question "+(i+1)+" of 5"));
+        for(const index of questions[i])await holder.locator('[data-original-index="'+index+'"]').click();
+        await holder.locator(".quiz-next").click();
+      }
+      assert.match(await gradPage.locator("#"+game+"Status").innerText(),/5\/5 correct.*star is saved/i);
+    }
+    await gradPage.locator("#openCertificate").click();
     assert.equal(await gradPage.locator("#progressCount").innerText(),"3 of 3 stars ⭐");
     await gradPage.locator("#certificateName").fill("Avery");
     await gradPage.locator("#makeCertificate").click();
@@ -202,6 +205,7 @@ try{
     assert.equal(await gradPage.getByRole("link",{name:/Place my existing learner in Kindergarten/}).getAttribute("href"),"https://vervenveda.com/Khaemenes_Academy.github.io/family/enroll/");
     await gradPage.reload({waitUntil:"domcontentloaded"});
     assert.equal(await gradPage.locator("#progressCount").innerText(),"3 of 3 stars ⭐","graduation completion should persist for the same learner");
+    await gradPage.locator("#openCertificate").click();
     assert.equal(await gradPage.locator("#certificateOutput").isVisible(),true,"certificate unlock should persist for the same learner");
     await gradPage.evaluate(()=>window.KhaemenesFamilyRegistry.setActive({learnerId:"graduation-browser-B"}));
     await gradPage.reload({waitUntil:"domcontentloaded"});
