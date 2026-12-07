@@ -69,7 +69,7 @@
       <a href="#weeklyGarden">This Week</a>
       <a href="#today">Today</a>
       <a href="#graduationFeature">Graduation</a>
-      <a href="#pinnedApps">📌 Pinned Apps</a>
+      <a href="#pinnedApps">❤️ My Favorites</a>
       <a href="#readingFeature">📚 Reading Time</a>
       <button type="button" id="menuBtn" aria-label="Open complete Preschool directory" aria-controls="menuOverlay" aria-expanded="false">☰ Preschool Directory</button>
       <a href="#new">🎨 Explore &amp; Play</a>
@@ -179,13 +179,15 @@
  #weeklyGarden #continueLink{width:min(100%,240px)!important;justify-self:center!important}
 }
 </style>
-<section class="feature-section child-mode-only prek-pin-shelf" id="pinnedApps" aria-label="My Pinned Apps">
+<section class="feature-section child-mode-only prek-pin-shelf" id="pinnedApps" aria-label="My Favorites">
   <details class="feature-accordion" data-feature="pinned">
-    <summary><span class="accordion-icon" aria-hidden="true">📌</span><strong>My Pinned Apps</strong><span class="accordion-state" aria-hidden="true"></span></summary>
+    <summary><span class="accordion-icon" aria-hidden="true">❤️</span><strong>My Favorites</strong><span class="accordion-state" aria-hidden="true"></span></summary>
     <div class="feature-accordion-panel"><div class="prek-pin-shell">
-      <p class="prek-pin-intro">Your favorite adventures, all in one happy place. Tap an app to play, or remove a pin when you're ready.</p>
-      <div id="prekPinnedAppsList" class="prek-pin-list" aria-live="polite"><p class="prek-pin-empty">Your favorite adventures will appear here. Tap a heart in Explore &amp; Play to pin an app!</p></div>
-      <p class="prek-pin-help"><a href="#new">🎨 Find more adventures in Explore &amp; Play</a></p>
+      <h2 class="prek-pin-title">My Favorite Games</h2>
+      <p class="prek-pin-intro">Tap a game to play!</p>
+      <div class="prek-pin-audio"><button type="button" id="prekFavoritesListen">🔊 Listen</button><button type="button" id="prekFavoritesStop">⏹ Stop</button></div>
+      <div id="prekPinnedAppsList" class="prek-pin-list" aria-live="polite"><div class="prek-pin-empty"><span class="prek-pin-heart" aria-hidden="true">❤️</span><p>Find a game you love!</p><p>Tap its heart to save it here.</p></div></div>
+      <p class="prek-pin-help"><a id="prekFavoritesFind" href="#activities">🎨 Find More Games</a></p>
     </div></div>
   </details>
 </section>
@@ -1112,19 +1114,31 @@ function renderPinnedShelf(){
  const apps=[...favorites].map(id=>KID_APPS.find(app=>app.id===id)).filter(Boolean);
  box.replaceChildren();
  if(!apps.length){
-  const message=document.createElement("p");
+  const message=document.createElement("div");
   message.className="prek-pin-empty";
-  message.textContent="No pinned adventures yet. Tap a heart in Explore & Play to add your favorites here!";
-  box.append(message);return;
+  const heart=document.createElement("span");heart.className="prek-pin-heart";heart.setAttribute("aria-hidden","true");heart.textContent="❤️";
+  const prompt=document.createElement("p");prompt.textContent="Find a game you love!";
+  const hint=document.createElement("p");hint.textContent="Tap its heart to save it here.";
+  message.append(heart,prompt,hint);box.append(message);return;
  }
  for(const app of apps){
   const item=document.createElement("article");item.className="prek-pin-item";
   const icon=document.createElement("span");icon.className="prek-pin-icon";icon.setAttribute("aria-hidden","true");icon.textContent=app.icon||"🌟";
-  const link=document.createElement("a");link.href=appUrl(app);link.textContent=displayTitle(app);link.dataset.openApp=app.id;
+  const link=document.createElement("a");link.href=appUrl(app);link.className="prek-pin-play";link.dataset.openApp=app.id;
+  const name=document.createElement("span");name.className="prek-pin-name";name.textContent=displayTitle(app);
+  const play=document.createElement("span");play.className="prek-pin-play-label";play.textContent="▶ Play";play.setAttribute("aria-hidden","true");
+  link.setAttribute("aria-label","Play "+displayTitle(app));link.append(icon,name,play);
   link.addEventListener("click",()=>markVisited(app.id));
-  const remove=document.createElement("button");remove.type="button";remove.className="prek-pin-remove";remove.textContent="✕ Unpin";remove.setAttribute("aria-label","Remove "+displayTitle(app)+" from pinned apps");
-  remove.addEventListener("click",()=>toggleFavorite(app.id,remove));
-  item.append(icon,link,remove);box.append(item);
+  const remove=document.createElement("button");remove.type="button";remove.className="prek-pin-remove";remove.textContent="♡ Remove";remove.setAttribute("aria-label","Remove "+displayTitle(app)+" from favorites");
+  remove.addEventListener("click",()=>{
+   const index=[...box.children].indexOf(item);
+   toggleFavorite(app.id,remove);
+   if(!favorites.has(app.id)){
+    const next=box.children[Math.min(index,box.children.length-1)]?.querySelector(".prek-pin-play");
+    (next||$("prekFavoritesFind"))?.focus({preventScroll:true});
+   }
+  });
+  item.append(link,remove);box.append(item);
  }
 }
 function renderPinnedGames(){
@@ -2021,6 +2035,13 @@ $("homeCalmBtn").addEventListener("click",()=>setCalm(!calm));
 $("motionBtn").addEventListener("click",()=>setReducedMotion(!reduceMotion));
 $("newAwayPrompt")?.addEventListener("click",()=>{chooseOffscreenPrompt();toast("A new off-screen adventure is ready.")});
 $("readAwayPrompt")?.addEventListener("click",()=>speakText($("awayPrompt")?.textContent||chooseOffscreenPrompt()));
+$("prekFavoritesListen").addEventListener("click",()=>speakText(favorites.size?"These are your favorite games. Tap a picture to play. Tap remove if you no longer want to save a game.":"Find a game you love. Tap Find More Games, then tap a heart to save a game here."));
+$("prekFavoritesStop").addEventListener("click",()=>window.speechSynthesis?.cancel());
+$("pinnedApps").querySelector("details").addEventListener("toggle",event=>{if(!event.currentTarget.open)window.speechSynthesis?.cancel()});
+$("prekFavoritesFind").addEventListener("click",()=>{
+ favoritesOnly=false;$("category").value="all";$("search").value="";
+ updateFavorites();filterActivities();$("gardenCatalog").classList.add("catalog-open");
+});
 $("continueLink").addEventListener("click",()=>{const id=$("continueLink").dataset.continueApp;if(id)markVisited(id)});
 $("dashboardEditProfile").addEventListener("click",openProfileDialog);
 $("dashboardExport").addEventListener("click",exportFamilyRecord);
@@ -2255,7 +2276,7 @@ window.KhaemenesClassToolsConfigV1=Object.freeze({
   {type:"link",label:"Profile",sub:"Learner profile",href:"./student-profile/"},
   {type:"link",label:"Explore",sub:"Explore and Play",href:"#new"},
   {type:"link",label:"Reading",sub:"Read together",href:"#readingFeature"},
-  {type:"link",label:"Pinned",sub:"Favorite apps",href:"#pinnedApps"},
+  {type:"link",label:"Favorites",sub:"Favorite games",href:"#pinnedApps"},
   {type:"link",label:"Graduate",sub:"Graduation Garden",href:"#graduationFeature"},
   {type:"link",label:"Parent",sub:"Grown-up support",href:"#profiles"},
   {type:"link",label:"Search",sub:"PLERASearch",href:"https://vervenveda.com/PLERASearch.github.io/"},
@@ -2341,6 +2362,30 @@ html body[data-prek-fa01b] #crecheSupportLaunch:disabled{opacity:.55!important;c
  html body[data-prek-fa01b] main .feature-accordion>summary .accordion-state{grid-column:2;text-align:left}
  html body[data-prek-fa01b] footer.footer{padding-bottom:190px!important}
 }
+</style>
+<style id="prek-ux01b-favorites-style">
+/* Local scope only: canonical shell and other accordions are unchanged. */
+html body[data-prek-fa01b] main #pinnedApps .feature-accordion>summary{border:0!important}
+html body[data-prek-fa01b] main #pinnedApps :is(.feature-accordion>summary strong,.accordion-state){font-size:33px!important;color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:400!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-shell{padding:18px 8px 24px!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-title{font-size:clamp(38px,6vw,55px)!important;color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-weight:400!important;margin:0 auto 8px}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-intro{font-size:29px!important;color:#243038!important;-webkit-text-fill-color:#243038!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-item,.prek-pin-empty){border:3px solid #fff!important;border-radius:7px!important;padding:20px 12px!important;box-sizing:border-box}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-item{gap:16px;align-content:start}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-empty{background:#fffbea!important;display:grid;justify-items:center;gap:10px}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-empty p{margin:0;color:#243038!important;-webkit-text-fill-color:#243038!important;font-size:29px!important;text-shadow:none!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-heart{font-size:110px!important;line-height:1.15!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-play{display:grid;justify-items:center;gap:12px;width:100%;min-height:88px;text-decoration:none!important;box-sizing:border-box}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-name{font-size:33px!important;color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important;overflow-wrap:anywhere;font-weight:400!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-icon{font-size:88px!important;line-height:1.15!important}
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-play-label,.prek-pin-help a,.prek-pin-remove,.prek-pin-audio button){display:flex;align-items:center;justify-content:center;min-height:88px;box-sizing:border-box;border:3px solid #fff!important;border-radius:7px!important;padding:12px 16px!important;font-size:29px!important;font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;text-decoration:none!important;text-align:center;white-space:normal}
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-play-label,.prek-pin-help a){width:100%;background:#243038!important;color:#fffbea!important;-webkit-text-fill-color:#fffbea!important}
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-remove,.prek-pin-audio button){background:#fffbea!important;color:#243038!important;-webkit-text-fill-color:#243038!important}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-audio{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px auto 24px}
+html body[data-prek-fa01b] main #pinnedApps .prek-pin-help{margin:24px auto 0}
+html body[data-prek-fa01b] main #pinnedApps :is(a,button,summary):focus-visible{outline:4px solid #243038!important;outline-offset:4px}
+@media(max-width:600px){html body[data-prek-fa01b] main #pinnedApps .prek-pin-list{grid-template-columns:1fr}html body[data-prek-fa01b] main #pinnedApps .prek-pin-name{font-size:29px!important}}
 </style>
 </body>
 </html>
