@@ -243,6 +243,24 @@ try{
  await page.waitForFunction(()=>document.querySelector("#pinnedApps details.feature-accordion")?.open===true,null,{timeout:5000});
  assert.equal(await shelf.locator("details.feature-accordion").getAttribute("open"),"");
  assert.equal(await shelf.locator(".prek-pin-item").count(),1,"shelf must display the active learner's pinned app");
+ const favoriteColors=await shelf.evaluate(root=>{
+  const rgb=s=>s.match(/[\d.]+/g)?.map(Number)||[];
+  const lum=v=>v.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+  return [...root.querySelectorAll(".prek-pin-name,.prek-pin-title,.prek-pin-intro,.prek-pin-play-label,.prek-pin-remove,.prek-pin-audio button,#prekFavoritesFind")].map(el=>{
+   const fg=rgb(getComputedStyle(el).webkitTextFillColor);let bg;
+   for(let n=el;n;n=n.parentElement){const v=rgb(getComputedStyle(n).backgroundColor);if(v.length===3||v[3]===1){bg=v.slice(0,3);break}}
+   const control=el.matches(".prek-pin-play-label,.prek-pin-remove,.prek-pin-audio button,#prekFavoritesFind");
+   return {label:el.textContent.trim(),fg,bg,control,ratio:bg?(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05):0};
+  })
+ });
+ for(const c of favoriteColors){
+  assert.ok(c.ratio>=4.5,"Favorites contrast: "+JSON.stringify(c));
+  if(c.control)assert.ok(lumControl(c.bg),"Favorites control must not have a dark fill: "+JSON.stringify(c));
+  if(c.bg?.join(",")==="255,228,94")assert.deepEqual(c.fg.slice(0,3),[0,0,0],"Yellow needs black lettering");
+ }
+ function lumControl(bg){return !!bg&&bg.some(v=>v>=190)&&bg.filter(v=>v>=90).length>=2}
+ console.log("PASS Favorites readable text, black on yellow, colorful action backgrounds");
+
  assert.ok(await page.evaluate(()=>document.querySelector("#pinnedApps").compareDocumentPosition(document.querySelector("#readingFeature"))&Node.DOCUMENT_POSITION_FOLLOWING),"pinned shelf must be above Reading");
  await shelf.locator(".prek-pin-remove").click();
  assert.equal(await shelf.locator(".prek-pin-item").count(),0,"unpin should remove the shelf tile");
