@@ -1443,7 +1443,7 @@ function speakText(text,{role="eiren",onStatus=()=>{}}={}){
     const preferred=owlRole?(local.find(v=>/^Google UK English Male$/i.test(v.name)&&british(v))||local.find(v=>/^Daniel/i.test(v.name)&&british(v))||local.find(british)||local[0]):(local.find(v=>/Samantha|Ava|Allison|Susan|Karen/i.test(v.name))||local.find(v=>/^en-US/i.test(v.lang))||local[0]);
     if(owlRole&&!preferred){onStatus("A device English voice is unavailable. You can still read the words.");return}
     if(preferred)utterance.voice=preferred;
-    utterance.lang=preferred?.lang||"en-US";utterance.rate=owlRole?.86:.88;utterance.pitch=owlRole?.94:1.08;utterance.volume=1;
+    utterance.lang=preferred?.lang||"en-US";utterance.rate=owlRole ? .86 : .88;utterance.pitch=owlRole ? .94 : 1.08;utterance.volume=1;
     activePreschoolSpeech=utterance;
     utterance.onstart=()=>{if(activePreschoolSpeech===utterance)onStatus("Speaking…")};
     utterance.onend=()=>{if(activePreschoolSpeech===utterance){activePreschoolSpeech=null;onStatus("Finished.")}};
