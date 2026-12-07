@@ -467,14 +467,46 @@ refresh();
  const host=document.getElementById("prek-popup-host");if(!host)return;
  const mapping={nextTitle:()=>document.getElementById("nextTitle")?.closest("section"),pinsTitle:()=>document.getElementById("pinsTitle")?.closest("section"),pictureTitle:()=>document.getElementById("pictureTitle")?.closest("section"),backgroundTitle:()=>document.getElementById("backgroundTitle")?.closest("section"),kindergartenHandoff:()=>document.getElementById("kindergartenHandoff"),learningStudio:()=>document.getElementById("learningStudio")};
  const panels={};let open=null;
+ const trigger=key=>document.querySelector('[data-prek-panel="'+key+'"]');
  for(const [key,find] of Object.entries(mapping)){
   const node=find();if(!node)continue;
   const panel=document.createElement("div");panel.id="prek-panel-"+key;panel.className="prek-pop-panel";panel.hidden=true;
-  const close=document.createElement("button");close.type="button";close.className="prek-pop-close";close.textContent="✕ Close";close.addEventListener("click",()=>toggle(key));panel.append(close,node);host.append(panel);panels[key]=panel;
+  const close=document.createElement("button");close.type="button";close.className="prek-pop-close";close.textContent="✕ Close";
+  close.addEventListener("click",()=>{show(null,{history:true});trigger(key)?.focus({preventScroll:true})});
+  panel.append(close,node);host.append(panel);panels[key]=panel;
  }
- function toggle(key){const target=panels[key];if(!target)return;const shouldOpen=open!==key;for(const [id,panel] of Object.entries(panels)){panel.hidden=true;document.querySelector('[data-prek-panel="'+id+'"]')?.setAttribute("aria-expanded","false")}open=null;if(shouldOpen){target.hidden=false;open=key;document.querySelector('[data-prek-panel="'+key+'"]')?.setAttribute("aria-expanded","true");target.scrollIntoView({block:"nearest",behavior:"smooth"})}}
- document.querySelectorAll("[data-prek-panel]").forEach(button=>button.addEventListener("click",()=>toggle(button.dataset.prekPanel)));
- document.querySelectorAll('a[href^="#"]').forEach(link=>{const key=Object.keys(mapping).find(k=>link.getAttribute("href")==="#"+k);if(key)link.addEventListener("click",()=>{if(open!==key)toggle(key)})});
+ function keyForHash(hash){
+  let id;try{id=decodeURIComponent(hash.slice(1))}catch{return null}
+  if(Object.hasOwn(panels,id))return id;
+  if(id.startsWith("prek-panel-")&&Object.hasOwn(panels,id.slice(11)))return id.slice(11);
+  const node=document.getElementById(id);
+  return Object.keys(panels).find(key=>node&&panels[key].contains(node))||null;
+ }
+ function show(key,{history=false,scroll=false}={}){
+  if(key&&!Object.hasOwn(panels,key))return;
+  for(const [id,panel] of Object.entries(panels)){
+   panel.hidden=id!==key;trigger(id)?.setAttribute("aria-expanded",String(id===key));
+  }
+  open=key;
+  if(history){
+   const hash=key?"#"+key:"";
+   if(location.hash!==hash)window.history.pushState(null,"",location.pathname+location.search+hash);
+  }
+  if(key&&scroll)requestAnimationFrame(()=>panels[key].scrollIntoView({block:"nearest",behavior:"auto"}));
+ }
+ function syncHash(){const key=keyForHash(location.hash);show(key,{scroll:!!key})}
+ document.querySelectorAll("[data-prek-panel]").forEach(button=>button.addEventListener("click",()=>{
+  const key=button.dataset.prekPanel;show(open===key?null:key,{history:true,scroll:open!==key});
+ }));
+ document.addEventListener("click",event=>{
+  const link=event.target.closest?.('a[href^="#"]');if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const key=keyForHash(link.getAttribute("href"));if(!key)return;
+  event.preventDefault();show(key,{history:true,scroll:true});
+ });
+ window.addEventListener("hashchange",syncHash);
+ window.addEventListener("popstate",syncHash);
+ window.addEventListener("pageshow",syncHash);
+ syncHash();
 })();
 </script>
 <!-- Shared Account Cloud editor: explicit Preschool adapter, one universal instance,
