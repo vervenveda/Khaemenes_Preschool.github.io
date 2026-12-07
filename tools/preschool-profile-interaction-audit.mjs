@@ -260,6 +260,23 @@ try{
  }
  function lumControl(bg){return !!bg&&bg.some(v=>v>=190)&&bg.filter(v=>v>=90).length>=2}
  console.log("PASS Favorites readable text, black on yellow, colorful action backgrounds");
+ const reading=page.locator("#readingFeature");
+ await reading.locator("summary").click();
+ const readStyle=await reading.evaluate(root=>{
+  const info=el=>{const s=getComputedStyle(el);return {bg:s.backgroundColor,ink:s.webkitTextFillColor,stroke:s.webkitTextStrokeWidth,weight:s.fontWeight,shadow:s.textShadow}};
+  return {tab:info(root.querySelector("summary")),title:info(root.querySelector("h2")),body:info(root.querySelector(".reading-feature-card p")),card:info(root.querySelector(".reading-feature-card")),button:info(root.querySelector("#readingTimeBtn"))};
+ });
+ assert.equal(readStyle.tab.bg,"rgb(255, 228, 94)");
+ assert.equal(readStyle.tab.ink,"rgb(0, 0, 0)");
+ assert.equal(readStyle.card.bg,"rgb(199, 178, 255)");
+ assert.equal(readStyle.button.bg,"rgb(119, 230, 182)");
+ for(const key of ["title","body","button"]){assert.equal(readStyle[key].ink,"rgb(36, 48, 56)");assert.equal(readStyle[key].stroke,"0px");assert.equal(readStyle[key].weight,"400");assert.equal(readStyle[key].shadow,"none")}
+ const tabs=await page.locator("main section[id]>details.feature-accordion[data-feature]>summary").evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
+ assert.equal(tabs.length,11);assert.equal(new Set(tabs).size,8);
+ for(let i=1;i<tabs.length;i++)assert.notEqual(tabs[i],tabs[i-1],"Adjacent accordion colors must differ");
+ await reading.locator("summary").click();
+ console.log("PASS Reading Time clear text, approved distinct surfaces and varied accordion palette");
+
 
  assert.ok(await page.evaluate(()=>document.querySelector("#pinnedApps").compareDocumentPosition(document.querySelector("#readingFeature"))&Node.DOCUMENT_POSITION_FOLLOWING),"pinned shelf must be above Reading");
  await shelf.locator(".prek-pin-remove").click();
