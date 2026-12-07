@@ -110,7 +110,7 @@ try{
  let favoriteSnapshot=await page.evaluate(id=>JSON.parse(localStorage.getItem("khaemenes_profile_favorites_v1")),first.a);
  assert.deepEqual(favoriteSnapshot[first.a],[favoriteId],"pin must reuse the existing learner-scoped Preschool favorites record");
  await page.reload({waitUntil:"domcontentloaded"});
- assert.equal(await page.locator("#favoritePill").innerText(),"1 pinned favorites");
+ assert.match(await page.locator("#favoritePill").getAttribute("aria-label"),/^1 pinned favorites\./);
  console.log("PASS full Pre-K adventure pin is stored under existing Preschool favorites identity");
  await adultConfirm();
  await page.evaluate(()=>{window.__printCalls=0;window.print=()=>{window.__printCalls++}});
@@ -152,7 +152,7 @@ try{
  assert.equal(await page.locator("#photoPreview img").count(),0);
  assert.equal(await page.locator("body").getAttribute("data-prek-background"),"sky");
  assert.notEqual(await page.locator("#pv2Goal").inputValue(),"Sing the ABC song");
- assert.notEqual(await page.locator("#favoritePill").innerText(),"1 pinned favorites","other child must have independent favorites");
+ assert.match(await page.locator("#favoritePill").getAttribute("aria-label"),/^0 pinned favorites\./,"other child must have independent favorites");
  let map=await page.evaluate(()=>JSON.parse(localStorage.getItem("khaemenes_profile_favorites_v1")));
  assert.equal(map[first.b],undefined,"switching children must not manufacture another child's favorites");
 
@@ -165,13 +165,13 @@ try{
  assert.equal(await page.locator("#photoPreview img").count(),1);
  assert.equal(await page.locator("#pv2Goal").inputValue(),"Sing the ABC song");
  console.log("PASS same-family learner switch isolates photos, themes, and Academy goals");
- assert.equal(await page.locator("#favoritePill").innerText(),"1 pinned favorites");
+ assert.match(await page.locator("#favoritePill").getAttribute("aria-label"),/^1 pinned favorites\./);
  await adultConfirm();
  await showPanel("pinsTitle");
  await page.locator("#adventureSelect").selectOption(favoriteId);
  await showPanel("pinsTitle");
  await page.locator("#unpinAdventure").click();
- assert.equal(await page.locator("#favoritePill").innerText(),"0 pinned favorites");
+ assert.match(await page.locator("#favoritePill").getAttribute("aria-label"),/^0 pinned favorites\./);
  const clean=await page.evaluate(()=>JSON.parse(localStorage.getItem("khaemenes_profile_favorites_v1")));
  assert.deepEqual(clean[first.a],[],"unpin must update original favorites record without affecting siblings");
  assert.equal(clean[first.b],undefined);
@@ -180,7 +180,7 @@ try{
  await showPanel("pinsTitle");
  await page.locator("#pinPreschoolPath").click();
  assert.match(await page.locator("#pinnedActivities").innerText(),/My Preschool Pathway/);
- assert.equal(await page.locator("#favoritePill").innerText(),"1 pinned favorites");
+ assert.match(await page.locator("#favoritePill").getAttribute("aria-label"),/^1 pinned favorites\./);
  const pathPins=await page.evaluate(id=>JSON.parse(localStorage.getItem("khaemenes_course_pins_v1")).learners[id],first.a);
  assert.equal(pathPins.filter(x=>x.id==="khaemenes-preschool").length,1);
  await showPanel("learningStudio");
