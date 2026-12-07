@@ -17,7 +17,7 @@
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#67cfff"><link rel="stylesheet" href="./assets/creche-home-fresh-v1.css?v=20261123-activities-4" data-creche-visual-standard="creche-home-fresh-v1">
   <link rel="stylesheet" href="/Khaemenes_Preschool.github.io/assets/preschool-playful-theme.css" data-preschool-playful-theme>
 </head>
-<body id="top" data-view="child">
+<body id="top" data-view="child" data-prek-fa01b>
 <a class="skip" href="#activities">Skip to learning adventures</a>
 <div class="sky-decor" aria-hidden="true"><span class="float-shape">⭐</span><span class="float-shape">♥</span><span class="float-shape">●</span><span class="float-shape">▲</span></div>
 
@@ -614,7 +614,9 @@
         </div>
       </div>
       <div class="support-cta">
-        <button class="support-action" id="crecheSupportLaunch" type="button">💝 Contribute to Verve N Veda →</button>
+        <label class="prek-support-adult"><input type="checkbox" id="crecheSupportAdult" autocomplete="off"> I am a parent, caregiver or adult and wish to make a voluntary contribution.</label>
+        <button class="support-action" id="crecheSupportLaunch" type="button" disabled>Continue to Stripe →</button>
+        <p id="crecheSupportStatus" role="status">Payments are handled securely by Stripe. Children never need to donate.</p>
         <small>Learning remains free whether you contribute or not.</small>
       </div>
     </article>
@@ -2124,56 +2126,28 @@ window.addEventListener("load",()=>{
 
 
 <!-- Verve N Veda Beta Program -->
-<script src="https://vervenveda.com/assets/vnv-support.js" defer></script>
-<script id="creche-support-consolidation">
+<script id="creche-support-confirmation">
 (function(){
-  function findSharedSupportControl(){
-    var selectors=[
-      '[data-vnv-support]','[data-support-stripe]','[data-stripe-support]',
-      '.vnv-support-button','#vnv-support-button',
-      'a[href*="stripe.com"]','a[href*="buy.stripe"]',
-      'button[aria-label*="support" i]','a[aria-label*="support" i]'
-    ];
-    for(var i=0;i<selectors.length;i++){
-      var nodes=document.querySelectorAll(selectors[i]);
-      for(var j=0;j<nodes.length;j++){
-        if(nodes[j].id!=="crecheSupportLaunch"&&!nodes[j].closest("#contribute")) return nodes[j];
-      }
-    }
-    return null;
-  }
-  function redundantPanel(control){
-    if(!control)return null;
-    return control.closest('[data-vnv-support-banner],.vnv-support-banner,#vnv-support-banner,.vnv-support-section,#vnv-support-section,section,aside');
-  }
-  function wire(){
-    var launch=document.getElementById("crecheSupportLaunch");
-    if(!launch)return false;
-    var shared=findSharedSupportControl();
-    if(!shared)return false;
-    launch.onclick=function(){shared.click();};
-    var panel=redundantPanel(shared);
-    if(panel&&panel!==document.getElementById("contribute")) panel.style.display="none";
-    document.body.classList.add("creche-support-ready");
-    return true;
-  }
-  function normalizeToolbar(){
-    var candidates=document.querySelectorAll('body *');
-    for(var i=0;i<candidates.length;i++){
-      var el=candidates[i],txt=(el.textContent||"").trim();
-      if(/Home/.test(txt)&&/Learner Profile/.test(txt)&&/Beta/.test(txt)&&el.querySelectorAll("a,button").length>=6){
-        el.setAttribute("data-khaemenes-toolbar","");
-        break;
-      }
-    }
-  }
-  function init(){
-    var tries=0,t=setInterval(function(){
-      normalizeToolbar();
-      if(wire()||++tries>30)clearInterval(t);
-    },250);
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+  "use strict";
+  const payment="https://buy.stripe.com/aFa8wQ5xf9Scf65caT4AU0s";
+  const check=document.getElementById("crecheSupportAdult");
+  const launch=document.getElementById("crecheSupportLaunch");
+  const reset=()=>{check.checked=false;launch.disabled=true};
+  reset();
+  check.addEventListener("change",()=>{launch.disabled=!check.checked});
+  launch.addEventListener("click",()=>{if(!check.checked)return;reset();location.assign(payment)});
+  window.addEventListener("pageshow",reset);
+  // Route shared Support shortcuts through the same adult acknowledgment.
+  document.addEventListener("click",event=>{
+    const link=event.target.closest?.('a[href]');
+    if(!link)return;
+    let url;try{url=new URL(link.href,location.href)}catch{return}
+    if(url.origin!=="https://buy.stripe.com"&&link.dataset.vnvTool!=="support")return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const section=document.getElementById("contribute");
+    section.querySelector("details").open=true;
+    reset();section.scrollIntoView({block:"start"});check.focus({preventScroll:true});
+  },true);
 })();
 </script>
 <script id="creche-subject-garden-engine">
@@ -2261,7 +2235,12 @@ document.addEventListener("DOMContentLoaded",function(){
 <script>
 window.VNV_HEADER?.mount({title:"Khaemenes Preschool",subtitle:"Crèche · Bright Beginnings",icon:"PK",home:"https://vervenveda.com/Khaemenes_Preschool.github.io/",actions:[],replaceLegacy:true});
 </script>
-<script src="/Khaemenes_Preschool.github.io/assets/preschool-language-loader.js" defer></script>
+<!-- Match the current VNV gateway translator bootstrap; no local language rail. -->
+<script>document.querySelector("#vnvHeaderAutoPopulate [data-vnv-language-slot]")?.setAttribute("data-vnv-compact-translation","");</script>
+<script src="https://vervenveda.com/assets/khaemenes-campus-phrases.js" defer></script>
+<script src="https://vervenveda.com/assets/khaemenes-interlingual-core.js" defer></script>
+<script src="https://vervenveda.com/Khaemenes_Linguistics.github.io/assets/khaemenes-translator-loader.js?v=1.1.2" defer></script>
+<script src="https://vervenveda.com/assets/vnv-language.js?v=20261203-universal-rc12" defer></script>
 <!-- Canonical lower-left VNV Class Tools: gateway-owned, directory-backed, idempotent. -->
 <script id="prek-canonical-class-tools-config">
 window.KhaemenesClassToolsConfigV1=Object.freeze({
@@ -2293,7 +2272,74 @@ window.KhaemenesClassToolsConfigV1=Object.freeze({
  }
 });
 </script>
-<script src="https://vervenveda.com/assets/vnv-class-tools-toolbar.js?v=1.6.1" defer></script>
+<script src="https://vervenveda.com/assets/vnv-class-tools-toolbar.js?v=1.6.3" defer></script>
 <script src="/Khaemenes_Preschool.github.io/assets/preschool-local-toolbar.js" defer></script>
+<script src="https://vervenveda.com/assets/vnv-ecosystem-toolbar.js" defer></script>
+<script id="prek-fa01b-learner-hero">
+(function(){
+  "use strict";
+  const key="khaemenes_preschool_visual_profile_v1:";
+  const colors=Object.freeze({sky:"#67cfff",forest:"#19c580",ocean:"#287dbd",sunset:"#f58a65",night:"#303b66"});
+  const hero=document.querySelector("main>.hero");
+  function apply(){
+    hero.style.removeProperty("--prek-learner-hero");
+    try{
+      const learner=window.KhaemenesFamilyRegistry?.getLearner?.();
+      if(!learner?.learnerId||String(learner.stage).toLowerCase()!=="preschool")return;
+      const look=JSON.parse(localStorage.getItem(key+encodeURIComponent(learner.learnerId))||"null");
+      if(look?.schema!=="khaemenes.prek-visual.v1"||look.learnerId!==learner.learnerId||!Object.hasOwn(colors,look.theme))return;
+      hero.style.setProperty("--prek-learner-hero",colors[look.theme]);
+    }catch{/* Guest and blocked-storage fallback: retain approved green. */}
+  }
+  apply();window.addEventListener("pageshow",apply);window.addEventListener("focus",apply);
+  window.addEventListener("khaemenes-family-changed",apply);
+  window.addEventListener("storage",event=>{if(!event.key||event.key.startsWith(key)||event.key.startsWith("khaemenes_"))apply()});
+})();
+</script>
+<style id="prek-fa01b-refinement">
+/* PREK-FA01B: homepage content only; canonical chrome owns its own styling. */
+html body[data-prek-fa01b] main :is(p,li,small,label,legend,summary,a,button,input,select,textarea,strong,span):not([aria-hidden="true"]):not(.accordion-icon):not(.prek-pin-icon):not(.app-icon):not(.orbit-button),
+html body[data-prek-fa01b] main :is(h3,h4,h5,h6),
+html body[data-prek-fa01b] main .feature-accordion>summary :is(strong,.accordion-state){
+ font-size:29px!important;font-weight:400!important;line-height:1.45!important;
+ text-shadow:none!important;
+}
+html body[data-prek-fa01b] main .feature-accordion>summary strong{-webkit-text-stroke:0!important}
+html body[data-prek-fa01b] main h2{font-size:38px!important;font-weight:400!important;line-height:1.3!important}
+html body[data-prek-fa01b] main .hero-copy h1{font-size:82px!important;font-weight:400!important}
+html body[data-prek-fa01b] main .hero-preschool{font-size:41px!important;font-weight:400!important}
+html body[data-prek-fa01b]:not(.calm) main>.hero{background:var(--prek-learner-hero,var(--prek-green))!important}
+html body[data-prek-fa01b] main section>details.feature-accordion{
+ box-sizing:border-box!important;width:min(960px,calc(100% - 32px))!important;max-width:none!important;
+ margin:0 auto!important;border:3px solid #fff!important;border-radius:7px!important;
+}
+html body[data-prek-fa01b] main section>details.feature-accordion>summary{
+ box-sizing:border-box!important;min-height:105px!important;padding:14px 22px!important;
+ border:0!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:12px!important;
+}
+html body[data-prek-fa01b] main section>details.feature-accordion>.feature-accordion-panel{
+ box-sizing:border-box!important;border:0!important;border-top:3px solid #fff!important;padding:18px!important;
+}
+html body[data-prek-fa01b] main .feature-accordion>summary .accordion-icon{font-size:66px!important}
+html body[data-prek-fa01b] footer.footer,
+html body[data-prek-fa01b] footer.footer :is(a,strong,span,p,small){
+ font-size:29px!important;font-weight:400!important;line-height:1.65!important;
+ letter-spacing:.02em!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body[data-prek-fa01b] footer.footer{padding:24px 16px 120px!important}
+html body[data-prek-fa01b] footer.footer .footer-inner{display:flex!important;flex-direction:column!important;gap:12px!important;align-items:center!important}
+html body[data-prek-fa01b]:has(#vnvEcosystemUtilityDock) #khaemenesFamilyBridge{display:none!important}
+html body[data-prek-fa01b] .prek-support-adult{display:flex;align-items:center;gap:12px;text-align:left;margin:16px auto;max-width:740px;color:#243038;background:#fffbea;border-radius:7px;padding:12px}
+html body[data-prek-fa01b] #crecheSupportAdult{width:30px;height:30px;flex:0 0 30px;accent-color:#243038}
+html body[data-prek-fa01b] #crecheSupportLaunch:disabled{opacity:.55!important;cursor:not-allowed!important}
+@media(max-width:600px){
+ html body[data-prek-fa01b] main .hero-copy h1{font-size:clamp(53px,13vw,71px)!important}
+ html body[data-prek-fa01b] main .hero-preschool{font-size:clamp(29px,8vw,41px)!important}
+ html body[data-prek-fa01b] main section>details.feature-accordion{width:calc(100% - 24px)!important}
+ html body[data-prek-fa01b] main section>details.feature-accordion>summary{grid-template-columns:auto minmax(0,1fr)!important;padding:12px!important}
+ html body[data-prek-fa01b] main .feature-accordion>summary .accordion-state{grid-column:2;text-align:left}
+ html body[data-prek-fa01b] footer.footer{padding-bottom:190px!important}
+}
+</style>
 </body>
 </html>
