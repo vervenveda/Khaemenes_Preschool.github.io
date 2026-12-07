@@ -1,0 +1,33 @@
+/* PREK-PROF01A: profile-owned visual contract; no universal chrome overrides. */
+html body[data-prek-prof01a] main#main.shell{
+ --prek-edge:3px; --prek-radius:7px;
+}
+html body[data-prek-prof01a] main#main.shell :is(.prek-profile-title,.prek-profile-info,.profile-hero,.prek-welcome,.prek-daily,.card,.prek-pop-panel,.prek-menu .prek-tile,.prek-classes>a,footer){
+ border-width:3px!important;border-radius:7px!important;
+}
+html body[data-prek-prof01a] main#main.shell :is(h1,h2,h3,h4,p,label,small,summary,li,a,button,span,input,select,textarea,strong){
+ font-weight:400!important;text-shadow:none!important;-webkit-text-stroke:0!important;
+}
+html body[data-prek-prof01a] main#main.shell :is(h1,h2,h3,h4){animation:none!important;line-height:1.25!important}
+html body[data-prek-prof01a] main#main.shell #pageTitle{font-size:clamp(38px,6vw,55px)!important}
+html body[data-prek-prof01a] main#main.shell #childTitle{font-size:clamp(38px,6vw,55px)!important}
+html body[data-prek-prof01a] main#main.shell :is(.prek-welcome,.prek-daily,.prek-pop-panel) h2{font-size:33px!important}
+html body[data-prek-prof01a] main#main.shell :is(.prek-profile-info,.profile-hero,.prek-welcome,.prek-daily,.prek-pop-panel) :is(p,label,small,li):not(.eyebrow){font-size:29px!important;line-height:1.5!important}
+html body[data-prek-prof01a] main#main.shell :is(.pills .pill,.hero-actions>a,.hero-actions>button,.prek-menu .prek-tile,.prek-classes>a){
+ min-height:88px!important;font-size:29px!important;line-height:1.35!important;
+ border:3px solid #fff!important;overflow-wrap:anywhere!important;white-space:normal!important;
+}
+html body[data-prek-prof01a] main#main.shell :is(.prek-menu,.prek-classes,.pills,.hero-actions){gap:16px!important}
+html body[data-prek-prof01a] main#main.shell :is(.prek-tile>span:first-child,.prek-class-icon){font-size:66px!important;line-height:1.1!important}
+html body[data-prek-prof01a] main#main.shell :is(a,button,summary):focus-visible{outline:3px solid #243038!important;outline-offset:3px!important;box-shadow:0 0 0 6px #fffbea!important}
+html body[data-prek-prof01a] main#main.shell #explorePlayLink{background:#ffe45e!important}
+html body[data-prek-prof01a] main#main.shell #firstStepLink{background:#77e6b6!important}
+html body[data-prek-prof01a] main#main.shell footer{font-size:24px!important;line-height:1.65!important;letter-spacing:.02em!important}
+@media(max-width:600px){
+ html body[data-prek-prof01a] main#main.shell :is(.pills,.hero-actions,.prek-menu,.prek-classes){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ html body[data-prek-prof01a] main#main.shell :is(.pills .pill,.hero-actions>a,.hero-actions>button,.prek-menu .prek-tile,.prek-classes>a){font-size:24px!important}
+ html body[data-prek-prof01a] main#main.shell .profile-hero #photoPreview{max-width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body[data-prek-prof01a] main#main.shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
