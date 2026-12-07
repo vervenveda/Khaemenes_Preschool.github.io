@@ -6,7 +6,7 @@
 :root {
   --prek-title-font: "Marker Felt", "Chalkboard SE", "Comic Sans MS", "Comic Sans", cursive;
   --prek-body-font: "Comic Sans MS", "Comic Sans", "Chalkboard SE", ui-rounded, cursive;
-  --prek-pink: #ff4fa3;
+  --prek-pink: #ffa3d8;
   --prek-purple: #7957ff;
   --prek-blue: #20bde8;
   --prek-green: #24c98b;
@@ -454,9 +454,9 @@ main.shell .prek-menu .prek-tile{min-height:185px!important;padding:20px 16px!im
 main.shell .prek-menu .prek-tile span{font-size:66px!important;line-height:1!important}
 main.shell .prek-menu .prek-tile:nth-child(6n+1){background:#ffe45e}
 main.shell .prek-menu .prek-tile:nth-child(6n+2){background:#62e4f5}
-main.shell .prek-menu .prek-tile:nth-child(6n+3){background:#ff88c8}
+main.shell .prek-menu .prek-tile:nth-child(6n+3){background:#ffa3d8}
 main.shell .prek-menu .prek-tile:nth-child(6n+4){background:#77e6b6}
-main.shell .prek-menu .prek-tile:nth-child(6n+5){background:#b89cff}
+main.shell .prek-menu .prek-tile:nth-child(6n+5){background:#c7b2ff}
 main.shell .prek-menu .prek-tile:nth-child(6n+6){background:#ffb347}
 main.shell .prek-menu .prek-tile:nth-child(6n+5){color:#273847}
 main.shell .prek-menu .prek-tile[aria-expanded="true"]{outline:4px solid #7957ff!important;outline-offset:3px}
@@ -464,7 +464,7 @@ main.shell .prek-daily{padding:26px!important;background:#e3fff2!important;borde
 main.shell .prek-classes{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 main.shell .prek-classes a{min-height:110px!important;background:#ffe45e!important;color:#273847!important;border:3px solid #fff!important;font-weight:400!important;overflow-wrap:anywhere}
 main.shell .prek-classes a:nth-child(3n+2){background:#62e4f5!important}
-main.shell .prek-classes a:nth-child(3n){background:#ff88c8!important}
+main.shell .prek-classes a:nth-child(3n){background:#ffa3d8!important}
 main.shell #prek-popup-host .prek-pop-panel{background:#fff!important;border:3px solid #7957ff!important;padding:22px}
 main.shell #prek-popup-host .prek-pop-panel>.card{background:#fff!important}
 main.shell #prek-popup-host .prek-pop-close{background:#273847!important;color:var(--prek-profile-cream)!important}
@@ -591,9 +591,9 @@ dialog.prek-edit-dialog button[aria-pressed=true]{outline:4px solid #7957ff;outl
 ================================================================== */
 :root{
  --prek-sun:#ffe45e;--prek-sky:#67cfff;--prek-aqua:#62e4f5;
- --prek-mint:#77e6b6;--prek-green:#a6e85c;--prek-pink:#ff88c8;
+ --prek-mint:#77e6b6;--prek-green:#a6e85c;--prek-pink:#ffa3d8;
  --prek-watermelon:#ff7a8a;--prek-orange:#ffb347;
- --prek-lavender:#b89cff;--prek-charcoal:#243038;
+ --prek-lavender:#c7b2ff;--prek-charcoal:#243038;
  --prek-cream:#fffbea;--prek-coral:#ffadad;
 }
 body[data-prek-background="sky"],body[data-prek-background="sunset"],body:not([data-prek-background]){
@@ -690,10 +690,10 @@ body main.shell .profile-hero .photo{border-radius:7px}
   --prek-aqua:#62e4f5;
   --prek-mint:#77e6b6;
   --prek-green:#a6e85c;
-  --prek-pink:#ff88c8;
+  --prek-pink:#ffa3d8;
   --prek-watermelon:#ff7a8a;
   --prek-orange:#ffb347;
-  --prek-lavender:#b89cff;
+  --prek-lavender:#c7b2ff;
   --prek-purple:#7957ff;
   --prek-radius:7px;
   --prek-edge:5px;
@@ -1239,15 +1239,15 @@ dialog#prekEditBackgroundDialog .prek-edit-stickers{
 dialog#prekEditBackgroundDialog .prek-edit-stickers button{
  background:#62e4f5!important;color:#000!important;
  -webkit-text-fill-color:#000!important;
- border:3px solid #b89cff!important;border-radius:7px!important;
+ border:3px solid #c7b2ff!important;border-radius:7px!important;
  font-size:66px!important;line-height:1.1!important;
  min-height:102px!important;padding:8px!important;
  cursor:pointer!important;
 }
 dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+2){background:#ffe45e!important}
-dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+3){background:#ff88c8!important}
+dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+3){background:#ffa3d8!important}
 dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+4){background:#77e6b6!important}
-dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+5){background:#b89cff!important}
+dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n+5){background:#c7b2ff!important}
 dialog#prekEditBackgroundDialog .prek-edit-stickers button:nth-child(6n){background:#ffb347!important}
 dialog#prekEditBackgroundDialog [data-prek-sticker-count]{
  font:400 24px/1.35 "Comic Sans MS","Chalkboard SE",cursive!important;
