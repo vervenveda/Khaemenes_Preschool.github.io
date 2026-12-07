@@ -2183,6 +2183,7 @@ window.addEventListener("load",()=>{
   },true);
 })();
 </script>
+<script src="./assets/vendor/archaemenes-conversation-skills-v1.js"></script>
 <script id="creche-subject-garden-engine">
 document.addEventListener("DOMContentLoaded",function(){
   var api=window.KhaemenesPreschoolCatalog;
@@ -2233,6 +2234,29 @@ document.addEventListener("DOMContentLoaded",function(){
     var title=document.createElement("strong");title.textContent=roomNames[key];b.append(icon,title);
     b.addEventListener("click",function(){openSubject(key)});subjectGarden.appendChild(b);
   });
+  // PREK-OWL01C: only the canonical closed Preschool interface is consumed.
+  const owl=window.ArchaemenesConversationSkills?.preschool;
+  const owlCard=document.createElement("button");
+  owlCard.type="button";owlCard.className="subject-tile";owlCard.dataset.subject="wise-owl";owlCard.style.background="#c7b2ff";owlCard.setAttribute("aria-haspopup","dialog");
+  owlCard.innerHTML='<span class="subject-icon" aria-hidden="true">🦉</span><strong>My Wise Owl</strong>';
+  subjectGarden.append(owlCard);
+  const owlDialog=document.createElement("dialog");owlDialog.id="prekWiseOwl";owlDialog.setAttribute("aria-labelledby","prekOwlTitle");
+  owlDialog.innerHTML='<header class="owl-heading"><span class="owl-icon" aria-hidden="true">🦉</span><h2 id="prekOwlTitle">Archaemenes</h2><p>My Wise Owl</p></header><p class="owl-reply" role="status" aria-live="polite"></p><div class="owl-choices"></div><button type="button" class="owl-close">🏡 Back to My Rooms</button>';
+  document.body.append(owlDialog);
+  const replyBox=owlDialog.querySelector(".owl-reply"),choiceBox=owlDialog.querySelector(".owl-choices"),closeOwl=owlDialog.querySelector(".owl-close");
+  const available=owl?.mentorId==="archaemenes"&&owl.mode==="wise-owl"&&typeof owl.choices==="function"&&typeof owl.respond==="function";
+  const welcome=available?owl.welcome:"My Wise Owl is not ready. You can still play in your learning rooms.";
+  const owlColors=["#ffe45e","#62e4f5","#ffa3d8","#77e6b6","#ffb347","#c7b2ff"];
+  if(available)owl.choices().forEach((choice,i)=>{
+    const button=document.createElement("button");button.type="button";button.dataset.owlChoice=choice.id;button.style.background=owlColors[i%owlColors.length];button.dataset.ink=i===0?"black":"dark";
+    const icon=document.createElement("span");icon.textContent=choice.icon;icon.setAttribute("aria-hidden","true");
+    const label=document.createElement("strong");label.textContent=choice.label;button.append(icon,label);
+    button.addEventListener("click",()=>{const response=owl.respond(choice.id);replyBox.textContent=response?.text||welcome;});
+    choiceBox.append(button);
+  });
+  owlCard.addEventListener("click",()=>{replyBox.textContent=welcome;if(typeof owlDialog.showModal==="function"){owlDialog.showModal();closeOwl.focus()}else{toast("My Wise Owl is unavailable in this browser.")}});
+  closeOwl.addEventListener("click",()=>owlDialog.close());
+  owlDialog.addEventListener("close",()=>{replyBox.textContent=welcome;owlCard.focus({preventScroll:true})});
   document.getElementById("prekRoomsListen").addEventListener("click",()=>speakText("Pick a room. Tap a picture to play a game. Tap a heart to save your favorite."));
   function shut(){pop.hidden=true;document.body.style.overflow="";roomTrigger?.focus({preventScroll:true})}
   close.addEventListener("click",shut); pop.addEventListener("click",function(e){if(e.target===pop)shut()});
@@ -2424,6 +2448,27 @@ html body[data-prek-fa01b] main #today .prek-room-game .subject-tool{background:
 html body[data-prek-fa01b] main #today .prek-room-game :is(strong,span){color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 html body[data-prek-fa01b] main #today .prek-room-heart{background:#fffbea!important;color:#9c174d!important;-webkit-text-fill-color:#9c174d!important;min-height:88px;border:3px solid white;border-radius:7px;font-size:55px!important}
 @media(max-width:480px){html body[data-prek-fa01b] main #today .subject-garden{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body[data-prek-fa01b] main #today .subject-tile strong{font-size:29px!important}}
+</style>
+<style id="prek-owl01c-style">
+#prekWiseOwl{box-sizing:border-box;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:20px;background:#ffadad;color:#243038;border:3px solid white;border-radius:7px;font-family:"Comic Sans MS","Chalkboard SE",cursive;text-align:center}
+#prekWiseOwl:not([open]){display:none!important}
+#prekWiseOwl::backdrop{background:rgba(199,178,255,.85)}
+#prekWiseOwl .owl-heading{background:#ffe45e;border:3px solid white;border-radius:7px;padding:12px}
+#prekWiseOwl .owl-heading :is(h2,p){color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important;-webkit-text-stroke:0!important;margin:6px auto;font-weight:400}
+#prekWiseOwl .owl-heading h2{font-size:clamp(33px,6vw,55px)!important}
+#prekWiseOwl .owl-heading p,#prekWiseOwl .owl-reply{font-size:29px!important;line-height:1.4}
+#prekWiseOwl .owl-icon{display:block;font-size:88px;line-height:1.2}
+#prekWiseOwl .owl-reply{background:#fffbea;color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;border:3px solid white;border-radius:7px;padding:16px;min-height:88px}
+#prekWiseOwl .owl-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#prekWiseOwl button{box-sizing:border-box;min-height:88px;min-width:0;padding:12px;border:3px solid white!important;border-radius:7px!important;font:400 29px/1.3 "Comic Sans MS","Chalkboard SE",cursive!important;color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important;cursor:pointer}
+#prekWiseOwl .owl-choices button{display:grid;justify-items:center;align-content:center;gap:6px}
+#prekWiseOwl button span{font-size:66px;line-height:1.2}
+#prekWiseOwl button strong{font:inherit;color:inherit!important;-webkit-text-fill-color:inherit!important;text-shadow:none!important}
+#prekWiseOwl button[data-ink="black"]{color:#000!important;-webkit-text-fill-color:#000!important}
+#prekWiseOwl .owl-close{background:#19c580;margin-top:14px;width:100%}
+#prekWiseOwl button:focus-visible{outline:4px solid #243038;outline-offset:3px}
+html body[data-prek-fa01b] main #today .subject-tile[data-subject="letters"] :is(strong,span),html body[data-prek-fa01b] main #today .subject-tile[data-subject="music"] :is(strong,span){color:#000!important;-webkit-text-fill-color:#000!important}
+@media(max-width:420px){#prekWiseOwl{padding:10px}#prekWiseOwl button{font-size:24px!important}#prekWiseOwl .owl-reply{font-size:24px!important}}
 </style>
 </body>
 </html>
