@@ -4,7 +4,7 @@
 (()=>{"use strict";
 const root=document.querySelector("body[data-prek-prof01a] main#main.shell");
 if(!root)return;
-const palette=["#ffe45e","#62e4f5","#ff88c8","#77e6b6","#b89cff","#ffb347","#243038","#fffbea"];
+const palette=["#ffe45e","#62e4f5","#ff88c8","#77e6b6","#b89cff","#ffb347"];
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function parse(value){
  const m=/^rgba?\(\s*([\d.]+)[, ]+\s*([\d.]+)[, ]+\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/.exec(value);
@@ -12,7 +12,8 @@ function parse(value){
 }
 function luminance(c){return c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-function ink(bg){return ["#243038","#fffbea","#000000","#ffffff"].sort((a,b)=>ratio(rgb(b),bg)-ratio(rgb(a),bg))[0]}
+function ink(bg){return ["#243038","#fffbea","#000000","#ffffff"].find(c=>ratio(rgb(c),bg)>=4.5)||"#000000"}
+function distance(a,b){return Math.hypot(...a.map((v,i)=>v-b[i]))}
 function surface(el){
  for(let n=el;n;n=n.parentElement){
   const cs=getComputedStyle(n);
@@ -26,13 +27,20 @@ const controls=".pills .pill,.hero-actions>a,.hero-actions>button,.prek-menu .pr
 const labels="h1,h2,h3,h4,p,label,small,summary,li,a,button,span,strong,input:not([type=checkbox]):not([type=radio]),select,textarea,footer";
 const protectedNode=el=>el.closest("#photoPreview,#handoffPicture,#prekStickerCanvas,#profileStudio,[hidden],svg");
 function paint(el,property,value){if(el.style.getPropertyValue(property)!==value||el.style.getPropertyPriority(property)!=="important")el.style.setProperty(property,value,"important")}
+const adjusted=new Map();
 function refresh(){
+ // Recompute from author colors, not from our previous correction.
+ for(const [el,prior] of adjusted){
+  for(const [prop,value,priority] of prior){if(value)el.style.setProperty(prop,value,priority);else el.style.removeProperty(prop)}
+ }
+ adjusted.clear();
  for(const el of root.querySelectorAll(controls)){
   if(protectedNode(el)||!el.getClientRects().length)continue;
   const bg=surface(el),parent=surface(el.parentElement);
-  if(!bg||!parent||ratio(bg,parent)>=1.25)continue;
-  const next=palette.find(c=>ratio(rgb(c),parent)>=1.5&&ratio(rgb(c),bg)>=1.25);
-  if(next){paint(el,"background-color",next);paint(el,"background-image","none")}
+  if(!bg||!parent||distance(bg,parent)>=36)continue;
+  // Hue separation is independent of text contrast. Keep the approved pastel palette.
+  const next=palette.map(rgb).filter(c=>distance(c,parent)>=65).sort((a,b)=>distance(a,bg)-distance(b,bg))[0];
+  if(next){adjusted.set(el,["background-color","background-image"].map(prop=>[prop,el.style.getPropertyValue(prop),el.style.getPropertyPriority(prop)]));paint(el,"background-color","rgb("+next.join(", ")+")");paint(el,"background-image","none")}
  }
  for(const el of root.querySelectorAll(labels)){
   if(protectedNode(el)||!el.getClientRects().length||el.getAttribute("aria-hidden")==="true")continue;
