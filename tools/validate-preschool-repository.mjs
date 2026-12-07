@@ -46,14 +46,15 @@ for (const file of jsFiles) {
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, "utf8");
   const fileName = relative(file);
-  const ids = [...source.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+  const markup = source.replace(/(<script\\b[^>]*>)[\\s\\S]*?<\\/script>/gi, "$1</script>");
+  const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
   const idSet = new Set(ids);
 
   for (const id of new Set(ids.filter((id, index) => ids.indexOf(id) !== index))) {
     problems.push(`${fileName}: duplicate HTML id "${id}".`);
   }
 
-  for (const match of source.matchAll(/href=["']#([^"']+)["']/gi)) {
+  for (const match of markup.matchAll(/href=["']#([^"']+)["']/gi)) {
     if (match[1] && !idSet.has(match[1])) {
       problems.push(`${fileName}: unresolved local anchor #${match[1]}.`);
     }
@@ -70,7 +71,7 @@ for (const file of htmlFiles) {
     }
   }
 
-  for (const match of source.matchAll(/\b(href|src)=["']([^"']+)["']/gi)) {
+  for (const match of markup.matchAll(/\b(href|src)=["']([^"']+)["']/gi)) {
     const value = match[2].trim();
     if (!value || value.includes("${") || value.startsWith("#") || value.startsWith("/") || /^(?:https?:|data:|mailto:|tel:|javascript:|about:)/i.test(value)) continue;
     const pathPart = value.split(/[?#]/)[0];
@@ -83,7 +84,7 @@ for (const file of htmlFiles) {
     }
   }
 
-  for (const match of source.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+  for (const match of markup.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
     buttonCount += 1;
     const attributes = match[1];
     const label = cleanText(match[2]);
@@ -92,33 +93,43 @@ for (const file of htmlFiles) {
     }
   }
 
-  if (!source.includes("preschool-playful-theme.css")) {
-    problems.push(`${fileName}: playful Preschool theme is not loaded.`);
+  // Redirect aliases have no learning runtime; validate the exact destination.
+  const redirectAlias = fileName === "apps/five-days-of-discovery.html";
+  if (redirectAlias) {
+    if (!markup.includes('url=../learning/five-days-of-discovery.html') ||
+        !source.includes('location.replace("../learning/five-days-of-discovery.html"+location.search+location.hash)') ||
+        !fs.existsSync(path.join(root,"learning/five-days-of-discovery.html"))) {
+      problems.push(`${fileName}: canonical redirect contract failed.`);
+    }
+    continue;
   }
-
-  if (fileName.startsWith("apps/") && !source.includes("preschool-learner-storage.js")) {
+  const pageThemes = {
+    "student-profile/index.html":"preschool-profile-unified.css",
+    "learning/five-days-of-discovery.html":"five-days-of-discovery.css"
+  };
+  if (!markup.includes(pageThemes[fileName] || "preschool-playful-theme.css")) {
+    problems.push(`${fileName}: approved Preschool theme is not loaded.`);
+  }
+  if (fileName.startsWith("apps/") && !markup.includes("preschool-learner-storage.js")) {
     problems.push(`${fileName}: learner-scoped storage boundary is not loaded.`);
   }
-
   if (/actions\.google\.com\/sounds|artist1970\.github\.io\/Eiren\.github\.io\/eiren-adapter\.js/.test(source)) {
     problems.push(`${fileName}: forbidden remote runtime dependency remains.`);
   }
-
   const childShellExempt = new Set(["mentor/index.html", "apps/PE_move_n_groove_teacher_guide.html"]);
   if (!childShellExempt.has(fileName)) {
-    const autoTickerCount = (source.match(/vnv-ticker-autopopulate\\.js/g) || []).length;
-    if (autoTickerCount !== 1) problems.push(`${fileName}: expected exactly one canonical auto ticker loader; found ${autoTickerCount}.`);
-    if (/vnv-333-ticker\\.js/.test(source)) problems.push(`${fileName}: legacy 333 ticker loader is forbidden in child-facing Preschool pages.`);
-    if (/vnv-ecosystem-toolbar\\.js|khaemenes-landing-toolbar\\.js|vnv-ecosystem-menu\\.js/.test(source)) {
-      problems.push(`${fileName}: general ecosystem navigation runtime is forbidden in child-facing Preschool pages.`);
-    }
-    for (const required of [
-      "vnv-header-autopopulate.js",
-      "preschool-local-menu-adapter.js",
-      "preschool-language-loader.js",
-      "preschool-local-toolbar.js"
-    ]) {
-      if (!source.includes(required)) problems.push(`${fileName}: missing contained Preschool shell dependency ${required}.`);
+    const scripts = [...markup.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(m=>m[1].split(/[?#]/)[0].split("/").pop());
+    const count = name=>scripts.filter(s=>s===name).length;
+    if (count("vnv-ticker-autopopulate.js") !== 1) problems.push(`${fileName}: expected exactly one canonical auto ticker loader; found ${count("vnv-ticker-autopopulate.js")}.`);
+    if (count("vnv-333-ticker.js")) problems.push(`${fileName}: legacy 333 ticker loader is forbidden.`);
+    const universal = ["index.html","student-profile/index.html"].includes(fileName);
+    const discovery = fileName === "learning/five-days-of-discovery.html";
+    const required = ["vnv-header-autopopulate.js","preschool-local-toolbar.js",
+      ...(universal?["vnv-language.js","khaemenes-translator-loader.js","vnv-class-tools-toolbar.js","vnv-ecosystem-toolbar.js"]:
+        discovery?["preschool-language-loader.js"]:["preschool-local-menu-adapter.js","preschool-language-loader.js"])];
+    for (const name of required) if (count(name)!==1) problems.push(`${fileName}: expected one approved shell dependency ${name}, found ${count(name)}.`);
+    if (!universal && scripts.some(name=>["vnv-ecosystem-toolbar.js","khaemenes-landing-toolbar.js","vnv-ecosystem-menu.js"].includes(name))) {
+      problems.push(`${fileName}: unexpected general ecosystem runtime.`);
     }
   }
 }
