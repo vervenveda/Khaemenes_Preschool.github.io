@@ -301,7 +301,8 @@ function chooseVoice(){
     const choices=natural.length?natural:pool;
     return choices[Math.floor(Math.random()*choices.length)]||null;
   }
-  if(bridge?.supported())return bridge.choose({role:"gentle",lang:"en-US",prefer:g.preferred.source});\n  return pool.find(v=>g.preferred.test(v.name))||pool.find(v=>/natural|enhanced|premium/i.test(v.name))||pool[0]||null;
+  if(bridge?.supported())return bridge.choose({role:"gentle",lang:"en-US",prefer:g.preferred.source});
+  return pool.find(v=>g.preferred.test(v.name))||pool.find(v=>/natural|enhanced|premium/i.test(v.name))||pool[0]||null;
 }
 function stopSpeaking(message='Voice stopped.'){
   speechToken++;
