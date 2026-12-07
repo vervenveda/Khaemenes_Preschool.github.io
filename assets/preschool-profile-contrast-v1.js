@@ -12,7 +12,7 @@ function parse(value){
 }
 function luminance(c){return c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0)}
 function ratio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
-function ink(bg){return ["#243038","#fffbea","#000000","#ffffff"].find(c=>ratio(rgb(c),bg)>=4.5)||"#000000"}
+function ink(bg){if(distance(bg,rgb("#ffe45e"))<36)return "#000000";return ["#243038","#fffbea","#000000","#ffffff"].find(c=>ratio(rgb(c),bg)>=4.5)||"#000000"}
 function distance(a,b){return Math.hypot(...a.map((v,i)=>v-b[i]))}
 function surface(el){
  for(let n=el;n;n=n.parentElement){
