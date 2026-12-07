@@ -64,10 +64,20 @@ try{
  assert.equal(await page.locator(".prek-privacy-note").getAttribute("open"),null,"privacy disclosure should be closed");
  console.log("PASS profile page, headline and unobtrusive privacy disclosure");
 
- for(const selector of [".prek-welcome p",".prek-daily p",".prek-menu .prek-tile:nth-child(2)",".prek-menu .prek-tile:nth-child(6)",".prek-classes>a:nth-child(2)",".prek-classes>a:nth-child(5)"]){
-  const c=await computed(selector);assert.equal(c.fill,"rgb(0, 0, 0)",selector+" should show black lettering, got "+JSON.stringify(c))
+ // Approved design: black on sunshine yellow; readable dark ink on other pastels.
+ for(const selector of [".prek-welcome p",".prek-daily p",".prek-menu .prek-tile:nth-child(2)",".prek-menu .prek-tile:nth-child(6)",".prek-classes>a:nth-child(2)",".prek-classes>a:nth-child(5)","#pageTitle"]){
+  const c=await page.locator(selector).first().evaluate(el=>{
+   const parse=s=>s.match(/[\d.]+/g)?.map(Number)||[];
+   const fg=parse(getComputedStyle(el).webkitTextFillColor);
+   let bg=null;
+   for(let n=el;n;n=n.parentElement){const st=getComputedStyle(n),v=parse(st.backgroundColor);if(st.backgroundImage!=="none")break;if(v.length===3||v[3]===1){bg=v.slice(0,3);break}}
+   const lum=v=>v.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+   return {fg,bg,contrast:bg?(Math.max(lum(fg),lum(bg))+.05)/(Math.min(lum(fg),lum(bg))+.05):null,yellow:bg&&Math.hypot(bg[0]-255,bg[1]-228,bg[2]-94)<36};
+  });
+  assert.ok(c.bg&&c.contrast>=4.5,selector+" needs readable lettering on its actual surface: "+JSON.stringify(c));
+  if(c.yellow)assert.deepEqual(c.fg.slice(0,3),[0,0,0],selector+" needs black lettering on yellow");
  }
- console.log("PASS black lettering on all blue and green background sections and buttons");
+ console.log("PASS actual surface contrast and black lettering on yellow");
 
  const tileInfo=await page.locator(".prek-menu .prek-tile").count();
  assert.equal(tileInfo,6,"all six profile shortcut tiles should exist");
