@@ -320,7 +320,7 @@
 
 <section class="section learning-garden child-mode-only feature-section" id="today" aria-labelledby="learningGardenTitle">
   <details class="feature-accordion" data-feature="garden">
-    <summary><span class="accordion-icon" aria-hidden="true">🌈</span><strong>Preschool Tools</strong><span class="accordion-state" aria-hidden="true"></span></summary>
+    <summary><span class="accordion-icon" aria-hidden="true">🌈</span><strong>My Learning Rooms</strong><span class="accordion-state" aria-hidden="true"></span></summary>
     <div class="feature-accordion-panel">
 
   <span id="trail" class="section-anchor-alias" aria-hidden="true"></span>
@@ -328,11 +328,12 @@
   <span id="activities" class="section-anchor-alias" aria-hidden="true"></span>
   <div class="shell">
     <div class="heading garden-heading">
-      <p class="kicker">What would you like to learn today?</p><h2 id="learningGardenTitle">Preschool Tools</h2>
-      <p>Tap a colorful subject. A little menu will open with real Crechè games and learning tools.</p>
+      <h2 id="learningGardenTitle">Pick a Room!</h2>
+      <p>Tap a picture to play.</p>
+      <button type="button" id="prekRoomsListen">🔊 Listen</button>
     </div>
 
-    <div class="garden-quick-row">
+    <div class="garden-quick-row" hidden>
       <article class="garden-today" hidden aria-hidden="true">
         <span class="garden-mini-icon" aria-hidden="true">☀️</span>
         <div><p class="kicker">Today’s little adventure</p><h3 id="dailyTitle"></h3><p id="dailyDesc"></p></div>
@@ -350,8 +351,8 @@
 
     <div class="garden-bottom-actions">
       <button class="garden-action surprise" id="randomBtn" type="button">🎈 Surprise Me!</button>
-      <button class="garden-action all" id="gardenAllBtn" type="button">✨ See Every Adventure</button>
-      <a class="garden-action graduate" href="./graduation/">🎓 Graduation Garden</a>
+      <button class="garden-action all" id="gardenAllBtn" type="button">✨ All Games</button>
+      <a class="garden-action graduate" href="#pinnedApps">❤️ My Favorites</a>
     </div>
 
     <details class="garden-trail">
@@ -978,11 +979,11 @@ function renderActivities(){
   }));
 }
 function toggleFavorite(id,button){
+  if(!KID_APPS.some(app=>app.id===id))return;
   const wasSaved=favorites.has(id);
   wasSaved?favorites.delete(id):favorites.add(id);
   if(!persistFavorites()){wasSaved?favorites.add(id):favorites.delete(id);toast("Favorite could not be saved on this browser.");return;}
-  button.textContent=favorites.has(id)?"♥":"♡";
-  button.setAttribute("aria-pressed",String(favorites.has(id)));
+  document.querySelectorAll("[data-favorite]").forEach(control=>{if(control.dataset.favorite===id){control.textContent=favorites.has(id)?"♥":"♡";control.setAttribute("aria-pressed",String(favorites.has(id)))}});
   updateFavorites();filterActivities();renderProfileCenter();
   const ownProfile=activeVisualProfile(),linked=activePreschoolLearner();
   if(!wasSaved)toast(ownProfile?`Pinned to ${ownProfile.nickname}’s learner profile.`:linked?
@@ -1083,6 +1084,7 @@ function buildMenu(query=""){
 
 function mentorMatch(){const key=currentCommunicationStyle();const style=COMMUNICATION_STYLES[key]||COMMUNICATION_STYLES.playful;return {name:"Archaemenes",avatar:"🦉",mode:"Wise Owl",style:style.label,key}}
 function renderProfileCenter(){
+  renderPinnedShelf(); // The child shelf must not depend on retired parent/profile markup.
   const mentor=mentorMatch(),shown=activeVisualProfile();
   if(shown){
     $("profileAvatar").textContent=mentor.avatar;
@@ -1097,8 +1099,8 @@ function renderProfileCenter(){
       "Public adventures and favorites work without registration. Link an Academy Family learner for Archaemenes.";
     $("openChildProfile").textContent="Create Local Preferences";
   }
-  $("profileFavoriteCount").textContent=`${favorites.size} pinned`;
-  $("profileVisitCount").textContent=`${visited.size} visited`;
+  if($("profileFavoriteCount"))$("profileFavoriteCount").textContent=`${favorites.size} pinned`;
+  if($("profileVisitCount"))$("profileVisitCount").textContent=`${visited.size} visited`;
   $("pinnedIntro").textContent=shown?`${shown.nickname}’s favorite Crechè games and learning adventures.`:
     "These favorites belong only to the current selected learner or guest session.";
   renderPinnedGames();
@@ -1145,7 +1147,6 @@ function renderPinnedGames(){
   const apps=[...favorites].map(id=>KID_APPS.find(app=>app.id===id)).filter(Boolean);
   $("pinnedList").innerHTML=apps.length?apps.slice(0,12).map(app=>`<a class="pinned-app" href="${appUrl(app)}" data-open-app="${app.id}"><i>${app.icon}</i><span><strong>${escapeHtml(app.title)}</strong><small>${escapeHtml(catLabel(app.category))}</small></span></a>`).join(""):`<div class="pinned-empty">No pinned adventures yet. Tap a ♡ heart in the complete Adventure Garden to add one to the active child profile.</div>`;
   document.querySelectorAll("#pinnedList [data-open-app]").forEach(link=>link.addEventListener("click",()=>markVisited(link.dataset.openApp)));
-  renderPinnedShelf();
 }
 let profileRestoreFocus=null;
 function openProfileDialog(){
@@ -1424,17 +1425,25 @@ function pickGentleVoice(){
   }
   return voices.find(v=>/^en-US/i.test(v.lang||""))||voices.find(v=>/^en/i.test(v.lang||""))||null;
 }
+let activePreschoolSpeech=null;
+function stopPreschoolSpeech(){activePreschoolSpeech=null;window.speechSynthesis?.cancel()}
 function speakText(text){
-  if(!("speechSynthesis" in window)){toast("Read-aloud is not available in this browser.");return}
-  speechSynthesis.cancel();
-  const phrase=String(text||"").replace(/[“”]/g,"");
-  const bridge=window.KhaemenesPreschoolVoice;
-  const utterance=bridge?.utterance?.(phrase,{role:"gentle",lang:"en-US",rate:.94,pitch:1.32,volume:.92})||new SpeechSynthesisUtterance(phrase);
-  utterance.rate=.94;
-  utterance.pitch=1.32;
-  utterance.volume=.92;
-  if(!utterance.voice){const voice=pickGentleVoice();if(voice)utterance.voice=voice;}
-  speechSynthesis.speak(utterance);
+  const synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance){toast("Read-aloud is not available in this browser.");return}
+  const phrase=String(text||"").replace(/[“”]/g,"").trim();if(!phrase)return;
+  stopPreschoolSpeech();
+  try{
+    const utterance=new SpeechSynthesisUtterance(phrase);
+    const voices=synth.getVoices()||[];
+    const local=voices.filter(v=>v.localService&&/^en/i.test(v.lang||""));
+    const preferred=local.find(v=>/Samantha|Ava|Allison|Susan|Karen/i.test(v.name))||local.find(v=>/^en-US/i.test(v.lang))||local[0];
+    if(preferred)utterance.voice=preferred;
+    utterance.lang=preferred?.lang||"en-US";utterance.rate=.88;utterance.pitch=1.08;utterance.volume=1;
+    activePreschoolSpeech=utterance;
+    utterance.onend=()=>{if(activePreschoolSpeech===utterance)activePreschoolSpeech=null};
+    utterance.onerror=event=>{if(activePreschoolSpeech!==utterance)return;activePreschoolSpeech=null;if(!["canceled","interrupted"].includes(event.error))toast("The voice could not play. Tap Listen to try again.")};
+    synth.resume();synth.speak(utterance);
+  }catch{activePreschoolSpeech=null;toast("The voice could not play. Tap Listen to try again.")}
 }
 
 let featuredGame=null;
@@ -2036,8 +2045,8 @@ $("motionBtn").addEventListener("click",()=>setReducedMotion(!reduceMotion));
 $("newAwayPrompt")?.addEventListener("click",()=>{chooseOffscreenPrompt();toast("A new off-screen adventure is ready.")});
 $("readAwayPrompt")?.addEventListener("click",()=>speakText($("awayPrompt")?.textContent||chooseOffscreenPrompt()));
 $("prekFavoritesListen").addEventListener("click",()=>speakText(favorites.size?"These are your favorite games. Tap a picture to play. Tap remove if you no longer want to save a game.":"Find a game you love. Tap Find More Games, then tap a heart to save a game here."));
-$("prekFavoritesStop").addEventListener("click",()=>window.speechSynthesis?.cancel());
-$("pinnedApps").querySelector("details").addEventListener("toggle",event=>{if(!event.currentTarget.open)window.speechSynthesis?.cancel()});
+$("prekFavoritesStop").addEventListener("click",stopPreschoolSpeech);
+$("pinnedApps").querySelector("details").addEventListener("toggle",event=>{if(!event.currentTarget.open)stopPreschoolSpeech()});
 $("prekFavoritesFind").addEventListener("click",()=>{
  favoritesOnly=false;$("category").value="all";$("search").value="";
  updateFavorites();filterActivities();$("gardenCatalog").classList.add("catalog-open");
@@ -2119,7 +2128,7 @@ window.addEventListener("storage",event=>{
     "khaemenes_active_family_v1"
   ].includes(event.key)){
     refreshSelectedLearner();
-  }else if([PROFILE_FAVORITES_KEY,PROFILE_VISITS_KEY].includes(event.key)){
+  }else if([PROFILE_FAVORITES_KEY,PROFILE_VISITS_KEY,FAVORITES_KEY,VISITS_KEY,null].includes(event.key)){
     favoriteProfiles=readJSON(PROFILE_FAVORITES_KEY,{});
     visitProfiles=readJSON(PROFILE_VISITS_KEY,{});
     favorites=loadScopedSet(favoriteProfiles,FAVORITES_KEY);
@@ -2186,6 +2195,8 @@ document.addEventListener("DOMContentLoaded",function(){
   var search=document.getElementById("search");
   var category=document.getElementById("category");
   var subjectKeys=["letters","words","numbers","art","feelings","life","music","movement","wonder"];
+  var roomNames={letters:"ABC",words:"Stories",numbers:"Numbers",art:"Art",feelings:"Feelings",life:"Life Skills",music:"Music",movement:"Move",wonder:"Nature"};
+  var roomColors=["#ffe45e","#62e4f5","#77e6b6","#ffa3d8","#ffb347","#c7b2ff"];
   var subjectNotes={
     letters:"Letters, sounds & alphabet play",words:"Stories, words & early reading",numbers:"Counting, shapes & early math",
     art:"Color, drawing & creativity",feelings:"Feelings, kindness & friendship",life:"Everyday independence & healthy routines",
@@ -2195,30 +2206,37 @@ document.addEventListener("DOMContentLoaded",function(){
     var h=hex.replace("#",""),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
     return ((r*299+g*587+b*114)/1000)>160?"#26324a":"#fff";
   }
+  var roomTrigger=null;
   function openSubject(key){
     var meta=api.categories[key], list=api.childActivities().filter(function(x){return x.category===key});
-    if(!meta) return;
-    popTitle.textContent=meta.label; popIcon.textContent=meta.icon; tools.innerHTML="";
+    if(!meta)return;
+    roomTrigger=document.activeElement;
+    popTitle.textContent=roomNames[key];popIcon.textContent=meta.icon;tools.replaceChildren();
     list.forEach(function(item,i){
-      var a=document.createElement("a"); a.className="subject-tool"; a.href="./apps/"+encodeURI(item.file);
-      var bg=i%2?meta.b:meta.a; a.style.background=bg; a.style.color=colorText(bg);
-      a.innerHTML="<span aria-hidden='true'>"+item.icon+"</span><strong>"+item.title+"</strong>"; tools.appendChild(a);
+      var card=document.createElement("article");card.className="prek-room-game";card.style.background=roomColors[i%roomColors.length];
+      var a=document.createElement("a");a.className="subject-tool";a.href=appUrl(item);a.dataset.openApp=item.id;
+      var icon=document.createElement("span");icon.setAttribute("aria-hidden","true");icon.textContent=item.icon;
+      var name=document.createElement("strong");name.textContent=displayTitle(item);
+      a.append(icon,name);a.addEventListener("click",()=>markVisited(item.id));
+      var heart=document.createElement("button");heart.type="button";heart.className="prek-room-heart";heart.dataset.favorite=item.id;heart.textContent=favorites.has(item.id)?"♥":"♡";heart.setAttribute("aria-pressed",String(favorites.has(item.id)));heart.setAttribute("aria-label","Favorite "+displayTitle(item));
+      heart.addEventListener("click",()=>toggleFavorite(item.id,heart));card.append(a,heart);tools.append(card);
     });
-    pop.hidden=false; document.body.style.overflow="hidden"; close.focus();
+    pop.hidden=false;document.body.style.overflow="hidden";close.focus();
   }
-  subjectKeys.forEach(function(key){
-    var meta=api.categories[key]; if(!meta) return;
-    var count=api.childActivities().filter(function(x){return x.category===key}).length;
-    var b=document.createElement("button"); b.type="button"; b.className="subject-tile"; b.dataset.subject=key;
-    b.style.background="linear-gradient(135deg,"+meta.a+","+meta.b+")";
-    b.innerHTML="<span class='subject-icon' aria-hidden='true'>"+meta.icon+"</span><strong>"+meta.label+"</strong><small><span class='subject-description'>"+subjectNotes[key]+"</span><span class='subject-count'>"+count+" adventures</span></small>";
-    b.addEventListener("click",function(){openSubject(key)}); subjectGarden.appendChild(b);
+  subjectKeys.forEach(function(key,i){
+    var meta=api.categories[key];if(!meta)return;
+    var b=document.createElement("button");b.type="button";b.className="subject-tile";b.dataset.subject=key;b.setAttribute("aria-haspopup","dialog");
+    b.style.background=roomColors[i%roomColors.length];
+    var icon=document.createElement("span");icon.className="subject-icon";icon.setAttribute("aria-hidden","true");icon.textContent=meta.icon;
+    var title=document.createElement("strong");title.textContent=roomNames[key];b.append(icon,title);
+    b.addEventListener("click",function(){openSubject(key)});subjectGarden.appendChild(b);
   });
-  function shut(){pop.hidden=true;document.body.style.overflow=""}
+  document.getElementById("prekRoomsListen").addEventListener("click",()=>speakText("Pick a room. Tap a picture to play a game. Tap a heart to save your favorite."));
+  function shut(){pop.hidden=true;document.body.style.overflow="";roomTrigger?.focus({preventScroll:true})}
   close.addEventListener("click",shut); pop.addEventListener("click",function(e){if(e.target===pop)shut()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pop.hidden)shut()});
   document.getElementById("gardenAllBtn").addEventListener("click",function(){
-    catalog.classList.add("catalog-open"); if(category) category.value="all"; if(search) search.value="";
+    favoritesOnly=false;updateFavorites();catalog.classList.add("catalog-open"); if(category) category.value="all"; if(search) search.value="";
     if(category) category.dispatchEvent(new Event("change",{bubbles:true})); catalog.scrollIntoView({behavior:"smooth",block:"start"});
   });
 });
@@ -2386,6 +2404,23 @@ html body[data-prek-fa01b] main #pinnedApps .prek-pin-audio{display:flex;flex-wr
 html body[data-prek-fa01b] main #pinnedApps .prek-pin-help{margin:24px auto 0}
 html body[data-prek-fa01b] main #pinnedApps :is(a,button,summary):focus-visible{outline:4px solid #243038!important;outline-offset:4px}
 @media(max-width:600px){html body[data-prek-fa01b] main #pinnedApps .prek-pin-list{grid-template-columns:1fr}html body[data-prek-fa01b] main #pinnedApps .prek-pin-name{font-size:29px!important}}
+</style>
+<style id="prek-prof02b-child-rooms">
+html body[data-prek-fa01b] main #pinnedApps :is(.prek-pin-title,.prek-pin-intro){color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+html body[data-prek-fa01b] main #today .garden-quick-row[hidden]{display:none!important}
+html body[data-prek-fa01b] main #today .garden-heading{background:#c7b2ff!important;color:#243038!important}
+html body[data-prek-fa01b] main #today .garden-heading :is(h2,p){color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+html body[data-prek-fa01b] main #today .subject-garden{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+html body[data-prek-fa01b] main #today .subject-tile{min-height:156px!important;border:3px solid #fff!important;border-radius:7px!important;padding:12px!important;display:grid!important;justify-items:center;align-content:center;gap:10px}
+html body[data-prek-fa01b] main #today .subject-tile :is(strong,span){color:#243038!important;-webkit-text-fill-color:#243038!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+html body[data-prek-fa01b] main #today .subject-tile .subject-icon{font-size:88px!important}
+html body[data-prek-fa01b] main #today .subject-tile strong{font-size:33px!important;font-weight:400!important}
+html body[data-prek-fa01b] main #today #prekRoomsListen{background:#fffbea!important;color:#243038!important;-webkit-text-fill-color:#243038!important;min-height:88px;border:3px solid white;border-radius:7px;padding:12px 20px}
+html body[data-prek-fa01b] main #today .prek-room-game{display:grid;gap:10px;padding:12px;border:3px solid white;border-radius:7px}
+html body[data-prek-fa01b] main #today .prek-room-game .subject-tool{background:transparent!important;color:#243038!important;min-height:88px;border:0!important}
+html body[data-prek-fa01b] main #today .prek-room-game :is(strong,span){color:#243038!important;-webkit-text-fill-color:#243038!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+html body[data-prek-fa01b] main #today .prek-room-heart{background:#fffbea!important;color:#9c174d!important;-webkit-text-fill-color:#9c174d!important;min-height:88px;border:3px solid white;border-radius:7px;font-size:55px!important}
+@media(max-width:480px){html body[data-prek-fa01b] main #today .subject-garden{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body[data-prek-fa01b] main #today .subject-tile strong{font-size:29px!important}}
 </style>
 </body>
 </html>
