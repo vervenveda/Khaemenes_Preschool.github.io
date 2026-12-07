@@ -1,0 +1,3 @@
+# PREK-FAV01C — Favorites contrast
+
+2026-12-07. User screenshot showed cream lettering on yellow/aqua cards and charcoal Play/Find buttons. Scoped existing Favorites style ownership; stronger selectors explicitly set color and WebKit text fill, black on yellow, charcoal on other approved pastels. Play mint (aqua on mint cards), Remove lavender (pink on lavender cards), Listen aqua, Stop lavender, Find More Games yellow/black. White 3px borders and 7px corners retained. No favorite storage, navigation, layout, mentor, or other sections changed. Added browser assertions for computed contrast >=4.5, black on yellow and non-dark action fills. CI/browser results pending; inherited graduation regressions unresolved. No new style block added.
