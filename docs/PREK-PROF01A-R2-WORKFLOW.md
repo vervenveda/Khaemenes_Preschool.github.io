@@ -1,0 +1,3 @@
+# PREK-PROF01A-R2 — Lighter profile palette
+
+2026-12-07. Owner approved pink #FFA3D8 and lavender #C7B2FF. Update profile stylesheet palette declarations and literal uses, including sticker choices and matching border accents; synchronize contrast-engine fallback palette; bump both asset versions. Existing contrast engine prefers charcoal when it meets 4.5:1. Calculated charcoal contrast: #ffa3d8 7.38:1; #c7b2ff 7.23:1. Static checks 4/4. Button sizes, layout, storage, canonical chrome and homepage unchanged. Live browser verification pending; contrast calculations do not certify all rendered states or dialog labels.
