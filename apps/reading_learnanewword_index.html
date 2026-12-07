@@ -2453,7 +2453,9 @@ function englishVoices(){
 function chooseVoice(characterKey){
   const available = englishVoices().length ? englishVoices() : voicesList;
   if(!available.length) return null;
-  const c = VOICE_CHARACTERS[characterKey] || VOICE_CHARACTERS.eiren;\n  const bridge=window.KhaemenesPreschoolVoice;\n  if(bridge?.supported()) return bridge.choose({role:"eiren",lang:"en-US",prefer:(c.preferred||/samantha|aria|jenny|zira|ava|victoria|karen|moira|serena|female/i).source});
+  const c = VOICE_CHARACTERS[characterKey] || VOICE_CHARACTERS.eiren;
+  const bridge=window.KhaemenesPreschoolVoice;
+  if(bridge?.supported()) return bridge.choose({role:"eiren",lang:"en-US",prefer:(c.preferred||/samantha|aria|jenny|zira|ava|victoria|karen|moira|serena|female/i).source});
 
   if(c.preference === "random"){
     return available[Math.floor(Math.random()*available.length)] || null;
