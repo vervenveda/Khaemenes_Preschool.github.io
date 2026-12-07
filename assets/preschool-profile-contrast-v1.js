@@ -4,7 +4,7 @@
 (()=>{"use strict";
 const root=document.querySelector("body[data-prek-prof01a] main#main.shell");
 if(!root)return;
-const palette=["#ffe45e","#62e4f5","#ff88c8","#77e6b6","#b89cff","#ffb347"];
+const palette=["#ffe45e","#62e4f5","#ffa3d8","#77e6b6","#c7b2ff","#ffb347"];
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function parse(value){
  const m=/^rgba?\(\s*([\d.]+)[, ]+\s*([\d.]+)[, ]+\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/.exec(value);
