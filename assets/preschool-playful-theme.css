@@ -216,9 +216,9 @@ section .card,.feature-accordion-panel,.prek-parent-center{overflow-wrap:anywher
 /* 2026-11-23 · Official VNV shell, balanced child buttons, and spaced rainbow orbit. */
 /* The canonical branched hamburger in the official header owns global navigation. */
 .hero-orbit-labels #menuBtn{display:none!important}
-#vnvHeaderAutoPopulate{width:100%!important;background:#ffffff!important;color:#243038!important}
-#vnvHeaderAutoPopulate .vnv-header-inner{width:100%;max-width:none}
-#vnvHeaderAutoPopulate .vnv-header-menu-button{justify-self:end}
+body:not([data-prek-fa01b]) #vnvHeaderAutoPopulate{width:100%!important;background:#ffffff!important;color:#243038!important}
+body:not([data-prek-fa01b]) #vnvHeaderAutoPopulate .vnv-header-inner{width:100%;max-width:none}
+body:not([data-prek-fa01b]) #vnvHeaderAutoPopulate .vnv-header-menu-button{justify-self:end}
 #vnvTickerAutoPopulate{width:100%;max-width:none}
 .hero-playground{width:min(1080px,calc(100vw - 40px))!important}
 .hero-copy{width:min(500px,calc(100% - 280px))!important;min-height:340px}
