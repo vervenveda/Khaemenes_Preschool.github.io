@@ -1,0 +1,62 @@
+{
+  "schema": "prek-wise-owl-integration-v1",
+  "mentorId": "archaemenes",
+  "mode": "wise-owl",
+  "audience": "ages 3–5",
+  "status": "design-only",
+  "sources": [
+    {
+      "repo": "artist1970/CORE",
+      "path": "ArchaemenesCore/archaemenes_persona.json",
+      "blob": "984653b3e5725e829483e3d0a7d7a5c45c01c0d8"
+    },
+    {
+      "repo": "artist1970/CORE",
+      "path": "ArchaemenesCore/teaching_protocol.json",
+      "blob": "05242aa2acc8351da705ec3cd68cd89ebba23f4e"
+    },
+    {
+      "repo": "artist1970/Archaemenes.github.io",
+      "path": "archaemenes-conversation-skills-v1.js",
+      "blob": "aae7fc9f17ddb2f52a0354b498bebe1b90dc8345"
+    },
+    {
+      "repo": "artist1970/Archaemenes.github.io",
+      "path": "archaemenes-conversation.js",
+      "blob": "7c46f102e55e1b1a8c7ca4602c0a4d8d3ac6eb22"
+    },
+    {
+      "repo": "artist1970/Archaemenes.github.io",
+      "path": "mentor-voice-addon-v1.js",
+      "blob": "88eb3631af18c43e9fcb27bb644fd9f357ab0d21"
+    }
+  ],
+  "interface": {
+    "entry": "tenth card in My Learning Rooms",
+    "input": "fixed illustrated prompt identifiers only",
+    "context": "ephemeral and reset on close",
+    "output": "reviewed preschool responses only",
+    "routes": "existing child catalog and reading entrance only",
+    "speech": "explicit Listen/Stop; prefer verified local English UK voice; no microphone"
+  },
+  "forbidden": [
+    "free-text public chat",
+    "arbitrary upstream prompt or response passthrough",
+    "private CORE runtime fetch",
+    "personal data collection",
+    "transcript persistence",
+    "unrestricted federation retrieval",
+    "account or grade writes",
+    "remote inference"
+  ],
+  "acceptance": [
+    "Unknown prompt fails closed",
+    "No network or storage required for mentor choices",
+    "Reviewed outputs appropriate for ages 3–5",
+    "No unrestricted public chat or adult destinations",
+    "Missing dependency provides safe unavailable state",
+    "No learner identity or academic records modified",
+    "Keyboard and touch navigation; close restores focus",
+    "Offline and voice tests before certification"
+  ]
+}
