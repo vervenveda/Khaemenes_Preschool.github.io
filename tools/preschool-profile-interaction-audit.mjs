@@ -258,6 +258,44 @@ try{
   }
  }
  console.log("PASS Pre-K home top, This Week and Explore & Play deep links");
+ // Test the actual closed-choice mentor UI with a controlled device speech API.
+ const owlPage=await context.newPage();
+ const owlErrors=[];owlPage.on("pageerror",e=>owlErrors.push(e.message));
+ await owlPage.addInitScript(()=>{
+  window.__owlSpeech={spoken:[],stopped:0};
+  const voice={name:"Daniel",lang:"en-GB",localService:true};
+  Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:class{constructor(text){this.text=text}}});
+  Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{getVoices:()=>[voice],cancel(){window.__owlSpeech.stopped++},resume(){},speak(u){window.__owlSpeech.spoken.push({text:u.text,lang:u.lang,name:u.voice?.name});u.onstart?.()},addEventListener(){}}});
+ });
+ await owlPage.route(origin+"/**",async route=>{
+  const pathname=new URL(route.request().url()).pathname;
+  const prefix="/Khaemenes_Preschool.github.io";
+  if(!pathname.startsWith(prefix+"/"))return route.fulfill({status:404,body:"isolated fixture"});
+  let file=path.resolve(root,"."+pathname.slice(prefix.length));
+  if(!file.startsWith(root+path.sep)&&file!==root)return route.fulfill({status:403,body:"Forbidden"});
+  try{if(fs.statSync(file).isDirectory())file=path.join(file,"index.html");return route.fulfill({status:200,body:fs.readFileSync(file),contentType:mime[path.extname(file)]||"application/octet-stream"})}catch{return route.fulfill({status:404,body:"Not found"})}
+ });
+ await owlPage.goto(home+"#today",{waitUntil:"load"});
+ const card=owlPage.locator('[data-subject="wise-owl"]'),dialog=owlPage.locator("#prekWiseOwl");
+ await card.click();await dialog.waitFor({state:"visible"});
+ assert.equal(await owlPage.locator("#subjectGarden .subject-tile").count(),10);
+ assert.equal(await dialog.locator("[data-owl-choice]").count(),6);
+ assert.equal(await dialog.locator("input,textarea").count(),0);
+ await dialog.locator(".owl-listen").click();
+ assert.deepEqual(await owlPage.evaluate(()=>window.__owlSpeech.spoken.at(-1)),{text:"Hello, little learner! What shall we explore?",lang:"en-GB",name:"Daniel"});
+ await dialog.locator(".owl-stop").click();
+ assert.equal(await dialog.locator(".owl-audio-status").innerText(),"Stopped.");
+ await dialog.locator('[data-owl-choice="stories"]').click();
+ assert.match(await dialog.locator(".owl-reply").innerText(),/find a story/);
+ await dialog.locator(".owl-reading").click();
+ await dialog.waitFor({state:"hidden"});
+ assert.equal(await owlPage.locator("#readingFeature details").getAttribute("open"),"");
+ await card.click();await dialog.locator(".owl-close").click();
+ assert.equal(await card.evaluate(el=>document.activeElement===el),true);
+ assert.deepEqual(owlErrors,[],"Wise Owl browser errors");
+ await owlPage.close();
+ console.log("PASS Wise Owl ten rooms, six choices, local voice mock, stop, Reading Time handoff and close focus");
+
 
  console.log("PASS complete Pre-K Student Profile click-through and landing audit");
 }finally{await context.close();await browser.close()}
