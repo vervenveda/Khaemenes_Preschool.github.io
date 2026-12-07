@@ -7,7 +7,7 @@
 <title>My Pre-K Profile | Khaemenes Academy</title>
 
 <link rel="stylesheet" href="https://vervenveda.com/Khaemenes_Academy.github.io/assets/khaemenes-student-profile-v2.css">
-<link rel="stylesheet" href="../assets/preschool-profile-unified.css?v=20261123-13" data-prek-profile-style-owner="unified">
+<link rel="stylesheet" href="../assets/preschool-profile-unified.css?v=20261207-shell1" data-prek-profile-style-owner="unified">
 <script src="/Khaemenes_Preschool.github.io/assets/preschool-global-standard-v1.js" defer data-preschool-global-standard="18-33-66-auto-no333"></script>
 <link rel="stylesheet" href="../assets/preschool-profile-contrast-v1.css">
 </head>
@@ -499,14 +499,52 @@ refresh();
   const href="https://vervenveda.com/Khaemenes_Preschool.github.io/apps/"+a.file.split("/").map(encodeURIComponent).join("/");
   if(!links.some(x=>x.href===href))links.push({label:(a.icon?a.icon+" ":"")+a.title,href});
  }
- window.VNV_TICKER?.autoPopulate({label:"🌈 Pre-K Adventures",ariaLabel:"Child-friendly Preschool learning apps",cleanLegacy:true,max:12,links});
+ window.VNV_TICKER?.autoPopulate({label:"🌈 Pre-K Adventures",ariaLabel:"Child-friendly Preschool learning apps",cleanLegacy:true,max:12,before:"body > .prek-profile-breadcrumbs",links});
 })();
 </script>
 <script src="https://vervenveda.com/assets/vnv-header-autopopulate.js"></script>
 <script>window.VNV_HEADER?.mount({title:"Khaemenes Academy",subtitle:"Pre-K · My Student Profile",icon:"PK",home:"https://vervenveda.com/Khaemenes_Preschool.github.io/",actions:[],replaceLegacy:true});</script>
 <script src="/Khaemenes_Preschool.github.io/assets/preschool-local-toolbar.js" defer></script>
-<script src="/Khaemenes_Preschool.github.io/assets/preschool-language-loader.js" defer></script>
+<!-- Canonical compact translator, matching the approved Preschool home. -->
+<script>document.querySelector("#vnvHeaderAutoPopulate [data-vnv-language-slot]")?.setAttribute("data-vnv-compact-translation","");</script>
+<script src="https://vervenveda.com/assets/khaemenes-campus-phrases.js" defer></script>
+<script src="https://vervenveda.com/assets/khaemenes-interlingual-core.js" defer></script>
+<script src="https://vervenveda.com/Khaemenes_Linguistics.github.io/assets/khaemenes-translator-loader.js?v=1.1.2" defer></script>
+<script src="https://vervenveda.com/assets/vnv-language.js?v=20261203-universal-rc12" defer></script>
+<script id="prek-profile-canonical-class-tools-config">
+window.KhaemenesClassToolsConfigV1=Object.freeze({
+ id:"preschool-profile",
+ match:()=>/^\/Khaemenes_Preschool\.github\.io\/student-profile\/(?:index\.html)?$/i.test(location.pathname),
+ toggleLabel:"Tools",ariaLabel:"Preschool learning tools",
+ tools:[
+  {type:"link",label:"Home",sub:"Preschool welcome",href:"../"},
+  {type:"link",label:"Today",sub:"Today's learning",href:"../#today"},
+  {type:"link",label:"Profile",sub:"Learner profile",href:"./"},
+  {type:"link",label:"Explore",sub:"Explore and Play",href:"../#new"},
+  {type:"link",label:"Reading",sub:"Read together",href:"../#readingFeature"},
+  {type:"link",label:"Favorites",sub:"Favorite games",href:"../#pinnedApps"},
+  {type:"link",label:"Graduate",sub:"Graduation Garden",href:"../#graduationFeature"},
+  {type:"link",label:"Parent",sub:"Grown-up support",href:"../#profiles"},
+  {type:"link",label:"Search",sub:"PLERASearch",href:"https://vervenveda.com/PLERASearch.github.io/"},
+  {type:"ecosystem-list",label:"Learning",sub:"Free learning resources",filter:{category:"education",limit:12}},
+  {type:"ecosystem-list",label:"Creative",sub:"Creative resources",filter:{category:"creative",limit:12}},
+  {type:"help",label:"Help",sub:"About the toolbar"}
+ ],
+ help:{title:"Preschool Tools",paragraphs:["Open familiar Preschool sections and approved resources. These tools do not change learner records. Ask a grown-up for help with external destinations."]}
+});
+</script>
+<script src="https://vervenveda.com/assets/vnv-class-tools-toolbar.js?v=1.6.3" defer></script>
+<script src="https://vervenveda.com/assets/vnv-ecosystem-toolbar.js" defer></script>
 
 <script src="../assets/preschool-profile-personalization.js?v=20261123-4"></script>
-<script src="../assets/preschool-profile-contrast-v1.js" defer></script>
+<script src="../assets/preschool-profile-contrast-v1.js?v=20261207-shell1" defer></script>
+<script id="prek-profile-support-route">
+/* The canonical dock remains intact; preschool donations use the existing adult acknowledgment. */
+document.addEventListener("click",event=>{
+ const link=event.target.closest?.('#vnvEcosystemUtilityDock a[data-vnv-tool="support"]');
+ if(!link)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ location.assign("../#contribute");
+},true);
+</script>
 </body></html>
