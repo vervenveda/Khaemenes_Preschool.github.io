@@ -198,9 +198,9 @@
     <div class="feature-accordion-panel">
       <div class="feature-intro-card reading-feature-card">
         <div>
-          <p class="kicker">Shared family library</p>
           <h2>Reading Time</h2>
-          <p>Open the shared collection of 72 family stories whenever you are ready for a quiet reading adventure.</p>
+          <p>Quiet stories for cozy moments.</p>
+          <p>Pick a story and read together.</p>
         </div>
         <button class="reading-time-launch" id="readingTimeBtn" type="button" aria-haspopup="dialog" aria-controls="readingModal">📚 Open Reading Time</button>
       </div>
@@ -2480,6 +2480,56 @@ html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-featu
 html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] .prek-pin-item:nth-child(6n+5) .prek-pin-remove{background:#ffa3d8!important}
 html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] #prekFavoritesListen{background:#62e4f5!important;background-image:none!important;color:#243038!important;-webkit-text-fill-color:#243038!important;border:3px solid white!important;border-radius:7px!important}
 html body[data-prek-fa01b] main section#pinnedApps .feature-accordion[data-feature="pinned"] #prekFavoritesFind{background:#ffe45e!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important;border:3px solid white!important;border-radius:7px!important}
+
+/* PREK-READ01A: stable, varied approved rainbow sequence; no random repaint. */
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="pinned"]{--prek-tab:#ffadad;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="reading"]{--prek-tab:#ffe45e;--prek-tab-ink:#000}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="weekly"]{--prek-tab:#c7b2ff;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="home"]{--prek-tab:#77e6b6;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="discovery"]{--prek-tab:#ffb347;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="explore"]{--prek-tab:#62e4f5;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="garden"]{--prek-tab:#ffa3d8;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="graduation"]{--prek-tab:#19c580;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="profile"]{--prek-tab:#c7b2ff;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="grownup"]{--prek-tab:#62e4f5;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section>details.feature-accordion[data-feature="support"]{--prek-tab:#ffadad;--prek-tab-ink:#243038}
+html body[data-prek-fa01b] main section[id]>details.feature-accordion[data-feature]>summary{
+ background:var(--prek-tab)!important;background-image:none!important;
+ color:var(--prek-tab-ink)!important;-webkit-text-fill-color:var(--prek-tab-ink)!important;
+ font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+}
+html body[data-prek-fa01b] main section[id]>details.feature-accordion[data-feature]>summary :is(strong,.accordion-state),
+html body[data-prek-fa01b] main section[id]>details.feature-accordion[data-feature]>summary .accordion-state::after{
+ color:var(--prek-tab-ink)!important;-webkit-text-fill-color:var(--prek-tab-ink)!important;
+ font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+}
+html body[data-prek-fa01b] main section#readingFeature>details.feature-accordion[data-feature="reading"]>.feature-accordion-panel{
+ background:#fffbea!important;background-image:none!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card{
+ background:#c7b2ff!important;background-image:none!important;border:3px solid white!important;border-radius:7px!important;
+ min-height:0!important;padding:24px!important;gap:20px!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card>div{
+ display:grid!important;gap:10px!important;text-align:center!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card :is(h2,p,button){
+ color:#243038!important;-webkit-text-fill-color:#243038!important;font-weight:400!important;
+ -webkit-text-stroke:0!important;text-shadow:none!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card h2{
+ font-size:clamp(33px,6vw,55px)!important;line-height:1.25!important;margin:0!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card p{
+ font-size:29px!important;line-height:1.45!important;margin:0!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card #readingTimeBtn{
+ background:#77e6b6!important;background-image:none!important;color:#243038!important;-webkit-text-fill-color:#243038!important;
+ border:3px solid white!important;border-radius:7px!important;min-height:88px!important;
+ font-size:29px!important;font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;
+}
+html body[data-prek-fa01b] main section#readingFeature .reading-feature-card #readingTimeBtn:focus-visible{outline:4px solid #243038!important;outline-offset:4px}
+@media(max-width:600px){html body[data-prek-fa01b] main section#readingFeature .reading-feature-card{padding:14px!important;gap:14px!important}}
 </style>
 <style id="prek-owl01c-style">
 #prekWiseOwl{box-sizing:border-box;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:20px;background:#ffadad;color:#243038;border:3px solid white;border-radius:7px;font-family:"Comic Sans MS","Chalkboard SE",cursive;text-align:center}
