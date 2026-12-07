@@ -1429,23 +1429,27 @@ function pickGentleVoice(){
 }
 let activePreschoolSpeech=null;
 function stopPreschoolSpeech(){activePreschoolSpeech=null;window.speechSynthesis?.cancel()}
-function speakText(text){
+function speakText(text,{role="eiren",onStatus=()=>{}}={}){
   const synth=window.speechSynthesis;
-  if(!synth||!window.SpeechSynthesisUtterance){toast("Read-aloud is not available in this browser.");return}
+  if(!synth||!window.SpeechSynthesisUtterance){onStatus("Voice is unavailable on this device.");toast("Read-aloud is not available in this browser.");return}
   const phrase=String(text||"").replace(/[“”]/g,"").trim();if(!phrase)return;
   stopPreschoolSpeech();
   try{
     const utterance=new SpeechSynthesisUtterance(phrase);
     const voices=synth.getVoices()||[];
     const local=voices.filter(v=>v.localService&&/^en/i.test(v.lang||""));
-    const preferred=local.find(v=>/Samantha|Ava|Allison|Susan|Karen/i.test(v.name))||local.find(v=>/^en-US/i.test(v.lang))||local[0];
+    const owlRole=role==="archaemenes";
+    const british=v=>/^en[-_]GB$/i.test(v.lang||"");
+    const preferred=owlRole?(local.find(v=>/^Google UK English Male$/i.test(v.name)&&british(v))||local.find(v=>/^Daniel/i.test(v.name)&&british(v))||local.find(british)||local[0]):(local.find(v=>/Samantha|Ava|Allison|Susan|Karen/i.test(v.name))||local.find(v=>/^en-US/i.test(v.lang))||local[0]);
+    if(owlRole&&!preferred){onStatus("A device English voice is unavailable. You can still read the words.");return}
     if(preferred)utterance.voice=preferred;
-    utterance.lang=preferred?.lang||"en-US";utterance.rate=.88;utterance.pitch=1.08;utterance.volume=1;
+    utterance.lang=preferred?.lang||"en-US";utterance.rate=owlRole?.86:.88;utterance.pitch=owlRole?.94:1.08;utterance.volume=1;
     activePreschoolSpeech=utterance;
-    utterance.onend=()=>{if(activePreschoolSpeech===utterance)activePreschoolSpeech=null};
-    utterance.onerror=event=>{if(activePreschoolSpeech!==utterance)return;activePreschoolSpeech=null;if(!["canceled","interrupted"].includes(event.error))toast("The voice could not play. Tap Listen to try again.")};
+    utterance.onstart=()=>{if(activePreschoolSpeech===utterance)onStatus("Speaking…")};
+    utterance.onend=()=>{if(activePreschoolSpeech===utterance){activePreschoolSpeech=null;onStatus("Finished.")}};
+    utterance.onerror=event=>{if(activePreschoolSpeech!==utterance)return;activePreschoolSpeech=null;if(!["canceled","interrupted"].includes(event.error)){onStatus("Voice could not play. Tap Listen again.");toast("The voice could not play. Tap Listen to try again.")}};
     synth.resume();synth.speak(utterance);
-  }catch{activePreschoolSpeech=null;toast("The voice could not play. Tap Listen to try again.")}
+  }catch{activePreschoolSpeech=null;onStatus("Voice could not play. Tap Listen again.");toast("The voice could not play. Tap Listen to try again.")}
 }
 
 let featuredGame=null;
@@ -2241,9 +2245,16 @@ document.addEventListener("DOMContentLoaded",function(){
   owlCard.innerHTML='<span class="subject-icon" aria-hidden="true">🦉</span><strong>My Wise Owl</strong>';
   subjectGarden.append(owlCard);
   const owlDialog=document.createElement("dialog");owlDialog.id="prekWiseOwl";owlDialog.setAttribute("aria-labelledby","prekOwlTitle");
-  owlDialog.innerHTML='<header class="owl-heading"><span class="owl-icon" aria-hidden="true">🦉</span><h2 id="prekOwlTitle">Archaemenes</h2><p>My Wise Owl</p></header><p class="owl-reply" role="status" aria-live="polite"></p><div class="owl-choices"></div><button type="button" class="owl-close">🏡 Back to My Rooms</button>';
+  owlDialog.innerHTML='<header class="owl-heading"><span class="owl-icon" aria-hidden="true">🦉</span><h2 id="prekOwlTitle">Archaemenes</h2><p>My Wise Owl</p></header><p class="owl-reply" role="status" aria-live="polite"></p><div class="owl-audio"><button type="button" class="owl-listen">🔊 Listen</button><button type="button" class="owl-stop">⏹ Stop</button></div><p class="owl-audio-status" role="status"></p><div class="owl-choices"></div><button type="button" class="owl-reading" hidden>📚 Reading Time</button><button type="button" class="owl-close">🏡 Back to My Rooms</button>';
   document.body.append(owlDialog);
   const replyBox=owlDialog.querySelector(".owl-reply"),choiceBox=owlDialog.querySelector(".owl-choices"),closeOwl=owlDialog.querySelector(".owl-close");
+  const owlStatus=owlDialog.querySelector(".owl-audio-status"),owlReading=owlDialog.querySelector(".owl-reading");
+  const setOwlStatus=message=>{owlStatus.textContent=message};
+  function stopOwl(){stopPreschoolSpeech();setOwlStatus("")}
+  owlDialog.querySelector(".owl-listen").addEventListener("click",()=>speakText(replyBox.textContent,{role:"archaemenes",onStatus:setOwlStatus}));
+  owlDialog.querySelector(".owl-stop").addEventListener("click",()=>{stopOwl();setOwlStatus("Stopped.")});
+  let readingHandoff=false;
+  owlReading.addEventListener("click",()=>{readingHandoff=true;owlDialog.close()});
   const available=owl?.mentorId==="archaemenes"&&owl.mode==="wise-owl"&&typeof owl.choices==="function"&&typeof owl.respond==="function";
   const welcome=available?owl.welcome:"My Wise Owl is not ready. You can still play in your learning rooms.";
   const owlColors=["#ffe45e","#62e4f5","#ffa3d8","#77e6b6","#ffb347","#c7b2ff"];
@@ -2251,12 +2262,12 @@ document.addEventListener("DOMContentLoaded",function(){
     const button=document.createElement("button");button.type="button";button.dataset.owlChoice=choice.id;button.style.background=owlColors[i%owlColors.length];button.dataset.ink=i===0?"black":"dark";
     const icon=document.createElement("span");icon.textContent=choice.icon;icon.setAttribute("aria-hidden","true");
     const label=document.createElement("strong");label.textContent=choice.label;button.append(icon,label);
-    button.addEventListener("click",()=>{const response=owl.respond(choice.id);replyBox.textContent=response?.text||welcome;});
+    button.addEventListener("click",()=>{stopOwl();const response=owl.respond(choice.id);replyBox.textContent=response?.text||welcome;owlReading.hidden=response?.route!=="reading";});
     choiceBox.append(button);
   });
-  owlCard.addEventListener("click",()=>{replyBox.textContent=welcome;if(typeof owlDialog.showModal==="function"){owlDialog.showModal();closeOwl.focus()}else{toast("My Wise Owl is unavailable in this browser.")}});
+  owlCard.addEventListener("click",()=>{stopOwl();readingHandoff=false;owlReading.hidden=true;replyBox.textContent=welcome;if(typeof owlDialog.showModal==="function"){owlDialog.showModal();closeOwl.focus()}else{toast("My Wise Owl is unavailable in this browser.")}});
   closeOwl.addEventListener("click",()=>owlDialog.close());
-  owlDialog.addEventListener("close",()=>{replyBox.textContent=welcome;owlCard.focus({preventScroll:true})});
+  owlDialog.addEventListener("close",()=>{stopOwl();replyBox.textContent=welcome;owlReading.hidden=true;owlCard.focus({preventScroll:true});if(readingHandoff){readingHandoff=false;goToSection("#readingFeature",{behavior:"auto"});document.getElementById("readingTimeBtn")?.focus({preventScroll:true})}});
   document.getElementById("prekRoomsListen").addEventListener("click",()=>speakText("Pick a room. Tap a picture to play a game. Tap a heart to save your favorite."));
   function shut(){pop.hidden=true;document.body.style.overflow="";roomTrigger?.focus({preventScroll:true})}
   close.addEventListener("click",shut); pop.addEventListener("click",function(e){if(e.target===pop)shut()});
@@ -2465,6 +2476,12 @@ html body[data-prek-fa01b] main #today .prek-room-heart{background:#fffbea!impor
 #prekWiseOwl button span{font-size:66px;line-height:1.2}
 #prekWiseOwl button strong{font:inherit;color:inherit!important;-webkit-text-fill-color:inherit!important;text-shadow:none!important}
 #prekWiseOwl button[data-ink="black"]{color:#000!important;-webkit-text-fill-color:#000!important}
+#prekWiseOwl .owl-audio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#prekWiseOwl .owl-listen{background:#62e4f5!important}
+#prekWiseOwl .owl-stop{background:#ffa3d8!important}
+#prekWiseOwl .owl-audio-status{color:#243038!important;font-size:24px!important;min-height:1.4em}
+#prekWiseOwl .owl-reading{background:#ffe45e!important;color:#000!important;-webkit-text-fill-color:#000!important;width:100%;margin-top:14px}
+#prekWiseOwl .owl-reading[hidden]{display:none!important}
 #prekWiseOwl .owl-close{background:#19c580;margin-top:14px;width:100%}
 #prekWiseOwl button:focus-visible{outline:4px solid #243038;outline-offset:3px}
 html body[data-prek-fa01b] main #today .subject-tile[data-subject="letters"] :is(strong,span),html body[data-prek-fa01b] main #today .subject-tile[data-subject="music"] :is(strong,span){color:#000!important;-webkit-text-fill-color:#000!important}
